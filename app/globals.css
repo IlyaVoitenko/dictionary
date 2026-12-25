@@ -446,7 +446,7 @@ svg {
   padding: 10px 14px;
   border-radius: var(--r-sm);
   border: 2px solid transparent;
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   font-weight: 500;
 }
 
@@ -455,7 +455,7 @@ svg {
 .textarea:focus {
   outline: none;
   border-color: var(--accent-text);
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 .input::placeholder,
@@ -477,6 +477,19 @@ svg {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Своя стрелка: у системной отступ от края в каждом браузере разный. */
+select.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b6bdd1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+
 
 label.field {
   display: flex;
@@ -1536,12 +1549,22 @@ h2.sub {
     grid-row: 1 / span 2;
     grid-column: 2;
   }
+  /* Карточка в редакторе: слово, под ним перевод, ниже — кнопки. */
   .edit-row {
-    grid-template-columns: 24px 1fr auto;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
   }
-  .edit-row .def-in {
+  .edit-row .input,
+  .edit-row .img-in {
     grid-column: 2;
-    grid-row: 2;
+  }
+  .edit-row > .row {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .editor-opts {
+    flex-direction: column;
+    align-items: stretch;
   }
   .question {
     padding: 22px 18px;
@@ -1816,7 +1839,7 @@ h2.sub {
 }
 
 .lang-select {
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   border: 0;
   border-radius: var(--r-sm);
   color: var(--ink);

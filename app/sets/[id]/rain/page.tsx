@@ -140,7 +140,7 @@ function Rain({ set }: { set: StudySet }) {
           <form className="row" style={{ marginTop: 12 }} onSubmit={submit}>
             <input
               className="input grow"
-              style={{ background: 'var(--surface)' }}
+              style={{ backgroundColor: 'var(--surface)' }}
               autoFocus
               autoComplete="off"
               autoCapitalize="off"

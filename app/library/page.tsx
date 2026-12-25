@@ -83,7 +83,7 @@ export default function Library() {
           <div className="row between">
             <select
               className="select"
-              style={{ background: 'var(--surface)' }}
+              style={{ backgroundColor: 'var(--surface)' }}
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label={t('library.sort.label')}
@@ -95,7 +95,7 @@ export default function Library() {
             </select>
             <input
               className="input"
-              style={{ maxWidth: 280, background: 'var(--surface)' }}
+              style={{ maxWidth: 280, backgroundColor: 'var(--surface)' }}
               placeholder={t('library.filter')}
               aria-label={t('library.filter')}
               value={filter}

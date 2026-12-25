@@ -179,7 +179,7 @@ function SetView({ set }: { set: StudySet }) {
         <div className="row" style={{ gap: 4 }}>
           <select
             className="select"
-            style={{ background: 'var(--surface)' }}
+            style={{ backgroundColor: 'var(--surface)' }}
             value={set.folderId ?? ''}
             onChange={(e) => actions.moveSet(set.id, e.target.value || null)}
             aria-label={t('set.folder')}
@@ -265,7 +265,7 @@ function SetView({ set }: { set: StudySet }) {
           </button>
           <select
             className="select"
-            style={{ background: 'var(--surface)' }}
+            style={{ backgroundColor: 'var(--surface)' }}
             value={sort}
             onChange={(e) => setSort(e.target.value as 'orig' | 'abc')}
             aria-label={t('set.sort.label')}

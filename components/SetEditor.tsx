@@ -173,7 +173,7 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
             placeholder={t('editor.optional')}
           />
         </label>
-        <div className="row">
+        <div className="row editor-opts">
           <label className="field grow">
             {t('editor.termLang')}
             <select className="select" style={{ width: '100%' }} value={termLang} onChange={(e) => setTermLang(e.target.value)}>
