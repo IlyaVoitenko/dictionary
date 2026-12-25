@@ -1,3 +1,12 @@
+/** Основа каталога: английские слова наборов. Названия, описания и переводы — в lib/catalog. */
+export interface CatalogBase {
+  slug: string;
+  level: string;
+  termLang: string;
+  terms: string[];
+}
+
+/** Набор каталога, собранный под язык интерфейса и язык перевода. */
 export interface CatalogSet {
   slug: string;
   title: string;
@@ -8,129 +17,93 @@ export interface CatalogSet {
   pairs: [string, string][];
 }
 
-export const CATALOG: CatalogSet[] = [
+export const CATALOG_BASE: CatalogBase[] = [
   {
     slug: 'en-basics',
-    title: 'Английский: первые слова',
-    description: 'Самые частые слова для старта.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A1',
-    pairs: [
-      ['hello', 'привет'], ['goodbye', 'до свидания'], ['please', 'пожалуйста'],
-      ['thank you', 'спасибо'], ['yes', 'да'], ['no', 'нет'], ['friend', 'друг'],
-      ['house', 'дом'], ['water', 'вода'], ['time', 'время'], ['day', 'день'],
-      ['night', 'ночь'], ['work', 'работа'], ['money', 'деньги'], ['city', 'город'],
-      ['name', 'имя'],
+    termLang: 'en',
+    terms: [
+      'hello', 'goodbye', 'please', 'thank you',
+      'yes', 'no', 'friend', 'house',
+      'water', 'time', 'day', 'night',
+      'work', 'money', 'city', 'name',
     ],
   },
   {
     slug: 'en-food',
-    title: 'Английский: еда и напитки',
-    description: 'Продукты, блюда и всё для кафе.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A1',
-    pairs: [
-      ['bread', 'хлеб'], ['milk', 'молоко'], ['cheese', 'сыр'], ['egg', 'яйцо'],
-      ['apple', 'яблоко'], ['meat', 'мясо'], ['fish', 'рыба'], ['chicken', 'курица'],
-      ['rice', 'рис'], ['soup', 'суп'], ['salt', 'соль'], ['sugar', 'сахар'],
-      ['tea', 'чай'], ['coffee', 'кофе'], ['juice', 'сок'], ['breakfast', 'завтрак'],
+    termLang: 'en',
+    terms: [
+      'bread', 'milk', 'cheese', 'egg',
+      'apple', 'meat', 'fish', 'chicken',
+      'rice', 'soup', 'salt', 'sugar',
+      'tea', 'coffee', 'juice', 'breakfast',
     ],
   },
   {
     slug: 'en-verbs',
-    title: 'Английский: главные глаголы',
-    description: 'Глаголы, без которых не построить фразу.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A1–A2',
-    pairs: [
-      ['to be', 'быть'], ['to have', 'иметь'], ['to do', 'делать'], ['to go', 'идти'],
-      ['to see', 'видеть'], ['to know', 'знать'], ['to think', 'думать'],
-      ['to want', 'хотеть'], ['to give', 'давать'], ['to take', 'брать'],
-      ['to speak', 'говорить'], ['to read', 'читать'], ['to write', 'писать'],
-      ['to buy', 'покупать'], ['to sleep', 'спать'], ['to understand', 'понимать'],
+    termLang: 'en',
+    terms: [
+      'to be', 'to have', 'to do', 'to go',
+      'to see', 'to know', 'to think', 'to want',
+      'to give', 'to take', 'to speak', 'to read',
+      'to write', 'to buy', 'to sleep', 'to understand',
     ],
   },
   {
     slug: 'en-family',
-    title: 'Английский: семья и люди',
-    description: 'Родственники и люди вокруг.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A1',
-    pairs: [
-      ['mother', 'мать'], ['father', 'отец'], ['brother', 'брат'], ['sister', 'сестра'],
-      ['son', 'сын'], ['daughter', 'дочь'], ['husband', 'муж'], ['wife', 'жена'],
-      ['grandmother', 'бабушка'], ['grandfather', 'дедушка'], ['child', 'ребёнок'],
-      ['parents', 'родители'], ['uncle', 'дядя'], ['aunt', 'тётя'],
-      ['neighbour', 'сосед'], ['guest', 'гость'],
+    termLang: 'en',
+    terms: [
+      'mother', 'father', 'brother', 'sister',
+      'son', 'daughter', 'husband', 'wife',
+      'grandmother', 'grandfather', 'child', 'parents',
+      'uncle', 'aunt', 'neighbour', 'guest',
     ],
   },
   {
     slug: 'en-travel',
-    title: 'Английский: путешествия',
-    description: 'Аэропорт, отель, дорога.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A2',
-    pairs: [
-      ['ticket', 'билет'], ['luggage', 'багаж'], ['airport', 'аэропорт'],
-      ['flight', 'рейс'], ['train', 'поезд'], ['station', 'вокзал'],
-      ['passport', 'паспорт'], ['customs', 'таможня'], ['hotel', 'отель'],
-      ['room', 'номер'], ['map', 'карта'], ['street', 'улица'], ['bridge', 'мост'],
-      ['journey', 'поездка'], ['delay', 'задержка'], ['departure', 'отправление'],
+    termLang: 'en',
+    terms: [
+      'ticket', 'luggage', 'airport', 'flight',
+      'train', 'station', 'passport', 'customs',
+      'hotel', 'room', 'map', 'street',
+      'bridge', 'journey', 'delay', 'departure',
     ],
   },
   {
     slug: 'en-adjectives',
-    title: 'Английский: прилагательные',
-    description: 'Описываем людей, вещи и погоду.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'A2',
-    pairs: [
-      ['big', 'большой'], ['small', 'маленький'], ['fast', 'быстрый'],
-      ['slow', 'медленный'], ['cheap', 'дешёвый'], ['expensive', 'дорогой'],
-      ['easy', 'лёгкий'], ['difficult', 'трудный'], ['happy', 'счастливый'],
-      ['tired', 'уставший'], ['clean', 'чистый'], ['dirty', 'грязный'],
-      ['warm', 'тёплый'], ['cold', 'холодный'], ['busy', 'занятой'],
-      ['quiet', 'тихий'],
+    termLang: 'en',
+    terms: [
+      'big', 'small', 'fast', 'slow',
+      'cheap', 'expensive', 'easy', 'difficult',
+      'happy', 'tired', 'clean', 'dirty',
+      'warm', 'cold', 'busy', 'quiet',
     ],
   },
   {
     slug: 'en-work',
-    title: 'Английский: работа и офис',
-    description: 'Слова для рабочих будней.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'B1',
-    pairs: [
-      ['meeting', 'совещание'], ['deadline', 'крайний срок'], ['salary', 'зарплата'],
-      ['employee', 'сотрудник'], ['employer', 'работодатель'], ['schedule', 'расписание'],
-      ['experience', 'опыт'], ['skill', 'навык'], ['agreement', 'соглашение'],
-      ['invoice', 'счёт'], ['customer', 'клиент'], ['to hire', 'нанимать'],
-      ['to quit', 'увольняться'], ['to negotiate', 'вести переговоры'],
-      ['promotion', 'повышение'], ['department', 'отдел'],
+    termLang: 'en',
+    terms: [
+      'meeting', 'deadline', 'salary', 'employee',
+      'employer', 'schedule', 'experience', 'skill',
+      'agreement', 'invoice', 'customer', 'to hire',
+      'to quit', 'to negotiate', 'promotion', 'department',
     ],
   },
   {
     slug: 'en-phrasal',
-    title: 'Английский: фразовые глаголы',
-    description: 'Частые фразовые глаголы из живой речи.',
-    termLang: 'en',
-    defLang: 'ru',
     level: 'B1–B2',
-    pairs: [
-      ['to give up', 'сдаваться'], ['to find out', 'выяснять'],
-      ['to look for', 'искать'], ['to put off', 'откладывать'],
-      ['to turn on', 'включать'], ['to turn off', 'выключать'],
-      ['to wake up', 'просыпаться'], ['to carry on', 'продолжать'],
-      ['to run out of', 'заканчиваться (о запасе)'], ['to get along', 'ладить'],
-      ['to look after', 'присматривать'], ['to come back', 'возвращаться'],
-      ['to pick up', 'подбирать'], ['to set up', 'основывать'],
-      ['to break down', 'ломаться'], ['to figure out', 'разобраться'],
+    termLang: 'en',
+    terms: [
+      'to give up', 'to find out', 'to look for', 'to put off',
+      'to turn on', 'to turn off', 'to wake up', 'to carry on',
+      'to run out of', 'to get along', 'to look after', 'to come back',
+      'to pick up', 'to set up', 'to break down', 'to figure out',
     ],
   },
 ];

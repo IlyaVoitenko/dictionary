@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { mergeDocs, sanitizeDoc, type Doc } from './merge';
-import { CATALOG, STARTER_SLUGS, type CatalogSet } from './seed';
+import { catalogFor, defaultDefLang } from './catalog';
+import { STARTER_SLUGS, type CatalogSet } from './seed';
 import type { StudySet } from './types';
 
 const KEY = 'endwords:v1';
@@ -41,6 +42,17 @@ export const uid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2) + Date.now().toString(36);
 
+/** Стартовые наборы — на языке интерфейса, который выбран к первому запуску. */
+function starterCatalog(): CatalogSet[] {
+  let ui = 'en';
+  try {
+    ui = localStorage.getItem('endwords:lang') ?? 'en';
+  } catch {
+    /* хранилище недоступно */
+  }
+  return catalogFor(ui, defaultDefLang(ui));
+}
+
 /**
  * Стартовые наборы получают постоянные id и нулевое время правки: на разных
  * устройствах они совпадают, а любое изменение или удаление оказывается новее.
@@ -68,7 +80,9 @@ export function fromCatalog(c: CatalogSet, starter = false): StudySet {
 const fresh = (): State => ({
   ...EMPTY,
   loaded: true,
-  sets: CATALOG.filter((c) => STARTER_SLUGS.includes(c.slug)).map((c) => fromCatalog(c, true)),
+  sets: starterCatalog()
+    .filter((c) => STARTER_SLUGS.includes(c.slug))
+    .map((c) => fromCatalog(c, true)),
 });
 
 const docOf = (s: State): Doc => ({
