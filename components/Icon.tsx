@@ -107,6 +107,7 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1" />
     </>
   ),
+  menu: <path d="M4 6.500h16M4 12h16M4 17.500h16" />,
   bell: (
     <>
       <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Bell from '@/components/Bell';
 import Icon from '@/components/Icon';
 import { actions, useAccount, useStore } from '@/lib/store';
@@ -16,9 +16,6 @@ const NAV = [
   { href: '/catalog', label: 'Каталог', icon: 'compass' },
 ];
 
-/** В нижней панели телефона места меньше: каталог открывается из библиотеки и главной. */
-const TABS = NAV.filter((n) => n.href !== '/catalog');
-
 /** Страницы тренировок показываются без меню, чтобы ничто не отвлекало. */
 const FOCUS = /^\/sets\/[^/]+\/(flashcards|learn|write|spell|test|match|blitz|rain)$/;
 
@@ -28,7 +25,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const { folders } = useStore();
   const acc = useAccount();
   const ui = useUi();
+  // На телефоне боковое меню выезжает слева по кнопке в шапке.
+  const [menu, setMenu] = useState(false);
 
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
@@ -51,12 +56,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const homeActive = path === '/' && ui.folder === null;
 
   return (
-    <div className="app">
-      <aside className="side">
-        <Link href="/" className="logo" onClick={() => setUi({ folder: null, query: '' })}>
-          <span className="logo-mark">Ew</span>
-          End Words
-        </Link>
+    <div className={`app ${menu ? 'menu-open' : ''}`}>
+      <div className="side-back" onClick={() => setMenu(false)} />
+      {/* Любое нажатие внутри меню — это переход, поэтому оно закрывается. */}
+      <aside className="side" onClick={() => setMenu(false)}>
+        <div className="side-head">
+          <button className="icon-btn menu-btn" aria-label="Закрыть меню">
+            <Icon name="menu" size={24} />
+          </button>
+          <Link href="/" className="logo" onClick={() => setUi({ folder: null, query: '' })}>
+            <span className="logo-mark">Ew</span>
+            End Words
+          </Link>
+        </div>
         <nav aria-label="Разделы">
           {NAV.map((n) => (
             <Link
@@ -86,10 +98,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <Icon name="plus" />
           Новая папка
         </button>
+        <div className="side-sep only-mobile" />
+        <Link href="/account" className={`side-link only-mobile ${path === '/account' ? 'active' : ''}`}>
+          <Icon name="user" />
+          Аккаунт
+        </Link>
       </aside>
 
       <div className="main-col">
         <header className="topbar">
+          <button
+            className="icon-btn menu-btn"
+            aria-label="Открыть меню"
+            aria-expanded={menu}
+            onClick={() => setMenu(true)}
+          >
+            <Icon name="menu" size={24} />
+          </button>
           <Link href="/" className="logo" aria-label="End Words, на главную">
             <span className="logo-mark">Ew</span>
           </Link>
@@ -127,19 +152,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main>{children}</main>
       </div>
-
-      <nav className="tabbar" aria-label="Разделы">
-        {TABS.map((n) => (
-          <Link key={n.href} href={n.href} className={path === n.href ? 'active' : ''}>
-            <Icon name={n.icon} size={22} />
-            {n.label}
-          </Link>
-        ))}
-        <Link href="/account" className={path === '/account' ? 'active' : ''}>
-          <Icon name="user" size={22} />
-          Аккаунт
-        </Link>
-      </nav>
     </div>
   );
 }

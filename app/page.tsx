@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import Icon from '@/components/Icon';
 import { actions, currentStreak, useAccount, useStore } from '@/lib/store';
+import { lastStudied, setStats } from '@/lib/insights';
 import { statusOf } from '@/lib/study';
 import { langName } from '@/lib/types';
 import { setUi, useUi } from '@/lib/ui';
@@ -49,6 +50,14 @@ export default function Home() {
   });
   const streak = currentStreak(s);
 
+  // «Продолжить»: сначала наборы, которые изучали последними, затем остальные.
+  const jump = s.sets
+    .map((set) => ({ set, at: lastStudied(s, set), stats: setStats(s, set) }))
+    .filter((x) => x.stats.total > 0)
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 6);
+  const started = jump.some((x) => x.at > 0);
+
   const download = () => {
     const blob = new Blob([actions.exportAll()], { type: 'application/json' });
     const a = document.createElement('a');
@@ -72,8 +81,40 @@ export default function Home() {
 
   return (
     <div className="container">
+      {!query && !activeFolder && jump.length > 0 && (
+        <section className="stack jump-section">
+          <h2 className="home-h">{started ? 'Продолжить' : 'С чего начать'}</h2>
+          <div className="jump">
+            {jump.map(({ set, at, stats }) => {
+              const done = stats.mastered === stats.total;
+              return (
+                <div key={set.id} className="jump-card">
+                  <Link href={`/sets/${set.id}`} className="jump-title">
+                    {set.title}
+                  </Link>
+                  <div className="meter big" aria-hidden>
+                    <i className="m-mastered" style={{ width: `${(stats.mastered / stats.total) * 100}%` }} />
+                    <i className="m-learning" style={{ width: `${(stats.learning / stats.total) * 100}%` }} />
+                  </div>
+                  <span className="muted small">
+                    {done
+                      ? 'Все слова выучены'
+                      : at
+                        ? `Выучено ${stats.mastered} из ${stats.total}`
+                        : `${stats.total} ${plural(stats.total, 'слово', 'слова', 'слов')}, ещё не начинали`}
+                  </span>
+                  <Link href={`/sets/${set.id}/${done ? 'flashcards' : 'learn'}`} className="btn primary pill">
+                    {done ? 'Повторить карточки' : at ? 'Продолжить' : 'Начать'}
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {!query && !activeFolder && (
-        <div className="home-top">
+        <div className={`home-top ${due > 0 ? '' : 'calm'}`}>
           <div className="review-banner">
             <div className="txt">
               <h2>{due > 0 ? `Пора повторить: ${due} ${plural(due, 'слово', 'слова', 'слов')}` : 'На сегодня повторять нечего'}</h2>
@@ -122,7 +163,7 @@ export default function Home() {
 
       <div className={`stack ${query || activeFolder ? '' : 'section'}`}>
         <div className="row between">
-          <h1 style={{ fontSize: '1.4rem' }}>{heading}</h1>
+          <h2 className="home-h">{heading}</h2>
           {activeFolder && !query && (
             <span className="row">
               <button
@@ -168,31 +209,23 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          <div className="grid">
+          <div className="recents">
             {sets.map((set) => {
               const n = set.cards.length || 1;
-              const st = set.cards.map((c) => statusOf(s.progress[c.id]));
-              const m = st.filter((x) => x === 'mastered').length;
-              const l = st.filter((x) => x === 'learning').length;
+              const m = set.cards.filter((c) => statusOf(s.progress[c.id]) === 'mastered').length;
               return (
-                <Link key={set.id} href={`/sets/${set.id}`} className="set-card">
-                  <h3>{set.title}</h3>
-                  <div>
-                    <span className="badge">
-                      {set.cards.length} {plural(set.cards.length, 'слово', 'слова', 'слов')}
+                <Link key={set.id} href={`/sets/${set.id}`} className="recent">
+                  <span className="rtile">
+                    <Icon name="cards" size={22} />
+                  </span>
+                  <span className="txt">
+                    <b>{set.title}</b>
+                    <span className="muted small">
+                      {set.cards.length} {plural(set.cards.length, 'слово', 'слова', 'слов')}, {langName(set.termLang)} →{' '}
+                      {langName(set.defLang)}
+                      {m > 0 && `, выучено ${Math.round((m / n) * 100)}%`}
                     </span>
-                  </div>
-                  <p className="muted small grow">{set.description}</p>
-                  <div className="row between small muted">
-                    <span>
-                      {langName(set.termLang)} → {langName(set.defLang)}
-                    </span>
-                    {m + l > 0 && <span>{Math.round((m / n) * 100)}% выучено</span>}
-                  </div>
-                  <div className="meter" title={`Выучено ${m}, в процессе ${l}`}>
-                    <i className="m-mastered" style={{ width: `${(m / n) * 100}%` }} />
-                    <i className="m-learning" style={{ width: `${(l / n) * 100}%` }} />
-                  </div>
+                  </span>
                 </Link>
               );
             })}
