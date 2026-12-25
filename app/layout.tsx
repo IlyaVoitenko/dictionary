@@ -12,13 +12,15 @@ const font = Onest({
 export const metadata: Metadata = {
   title: 'End Words — учим слова',
   description: 'Карточки и тренировки для изучения английского и других языков.',
-  appleWebApp: { capable: true, title: 'End Words', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'End Words', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {
   themeColor: '#0a092d',
   width: 'device-width',
   initialScale: 1,
+  // Страница занимает весь экран телефона, а отступы под вырез и полоску «домой» задаются в стилях.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

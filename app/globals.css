@@ -1609,3 +1609,23 @@ h2.sub {
     font-size: 0.68rem;
   }
 }
+
+/* ---------- вырез экрана и системные полосы телефона ---------- */
+
+.topbar {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+.focus {
+  padding-top: env(safe-area-inset-top);
+}
+
+.side {
+  padding-top: calc(16px + env(safe-area-inset-top));
+}
+
+@media (max-width: 640px) {
+  .bell-menu {
+    top: calc(64px + env(safe-area-inset-top));
+  }
+}
