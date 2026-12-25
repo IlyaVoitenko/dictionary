@@ -8,7 +8,8 @@ import ShareDialog from '@/components/ShareDialog';
 import WithSet from '@/components/WithSet';
 import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
-import { formatTime, isHard, speak, statusOf } from '@/lib/study';
+import { loadDeck, saveDeck, type Deck } from '@/lib/deck';
+import { formatTime, isHard, speak, statusOf, shuffle } from '@/lib/study';
 import type { StudySet } from '@/lib/types';
 
 const MODES = [
@@ -29,7 +30,7 @@ function SetView({ set }: { set: StudySet }) {
   const router = useRouter();
   const s = useStore();
   const { t, rich, langName } = useI18n();
-  const [idx, setIdx] = useState(0);
+  const [deck, setDeckState] = useState(() => loadDeck(set));
   const [flipped, setFlipped] = useState(false);
   const [filter, setFilter] = useState<'all' | 'starred' | 'hard'>('all');
   const [sort, setSort] = useState<'orig' | 'abc'>('orig');
@@ -50,11 +51,27 @@ function SetView({ set }: { set: StudySet }) {
 
   const text = set.cards.map((c) => `${c.term}\t${c.def}`).join('\n');
   const best = s.best[set.id];
-  const current = set.cards[Math.min(idx, total - 1)];
+  // Колода превью: порядок, сторона и место запоминаются и общие с режимом карточек.
+  const live = deck.order.map((id) => set.cards.find((c) => c.id === id)).filter((c) => !!c);
+  const seen = new Set(deck.order);
+  const pile = [...live, ...set.cards.filter((c) => !seen.has(c.id))];
+  const idx = Math.min(deck.idx, Math.max(0, pile.length - 1));
+  const current = pile[idx];
+  const back = deck.front === 'term' ? 'def' : 'term';
 
-  const go = (d: number) => {
+  const setDeck = (d: Deck) => {
     setFlipped(false);
-    setIdx((i) => Math.max(0, Math.min(total - 1, i + d)));
+    setDeckState(d);
+    saveDeck(set.id, d);
+  };
+  const ids = pile.map((c) => c.id);
+  const go = (d: number) => setDeck({ ...deck, order: ids, idx: Math.max(0, Math.min(pile.length - 1, idx + d)) });
+  const toggleShuffle = () => {
+    if (deck.shuffled) {
+      // Возвращаем исходный порядок, оставаясь на той же карточке.
+      const orig = set.cards.map((c) => c.id);
+      setDeck({ ...deck, shuffled: false, order: orig, idx: Math.max(0, orig.indexOf(current?.id ?? '')) });
+    } else setDeck({ ...deck, shuffled: true, order: shuffle(ids), idx: 0 });
   };
 
   return (
@@ -110,13 +127,13 @@ function SetView({ set }: { set: StudySet }) {
           >
             <div className="flash-in" key={current.id}>
               <div className="face">
-                <small>{t('common.term')}</small>
-                {current.term}
+                <small>{t(deck.front === 'term' ? 'common.term' : 'common.definition')}</small>
+                {current[deck.front]}
               </div>
               <div className="face back">
-                <small>{t('common.definition')}</small>
+                <small>{t(back === 'term' ? 'common.term' : 'common.definition')}</small>
                 {current.image && <img src={current.image} alt="" referrerPolicy="no-referrer" />}
-                {current.def}
+                {current[back]}
               </div>
             </div>
           </button>
@@ -137,6 +154,24 @@ function SetView({ set }: { set: StudySet }) {
               >
                 <Icon name="star" filled={!!current.starred} />
               </button>
+              <button
+                className={`icon-btn ${deck.shuffled ? 'on' : ''}`}
+                aria-label={t('flashcards.shuffle')}
+                title={t('flashcards.shuffle')}
+                aria-pressed={deck.shuffled}
+                onClick={toggleShuffle}
+              >
+                <Icon name="shuffle" />
+              </button>
+              <button
+                className={`icon-btn ${deck.front === 'def' ? 'on' : ''}`}
+                aria-label={t(deck.front === 'term' ? 'flashcards.front.term' : 'flashcards.front.def')}
+                title={t(deck.front === 'term' ? 'flashcards.front.term' : 'flashcards.front.def')}
+                aria-pressed={deck.front === 'def'}
+                onClick={() => setDeck({ ...deck, order: ids, idx, front: back })}
+              >
+                <Icon name="swap" />
+              </button>
             </span>
             <span className="pager">
               <button
@@ -147,11 +182,11 @@ function SetView({ set }: { set: StudySet }) {
               >
                 <Icon name="left" />
               </button>
-              {Math.min(idx, total - 1) + 1} / {total}
+              {idx + 1} / {pile.length}
               <button
                 className="icon-btn bordered"
                 aria-label={t('set.nextCard')}
-                disabled={idx >= total - 1}
+                disabled={idx >= pile.length - 1}
                 onClick={() => go(1)}
               >
                 <Icon name="right" />

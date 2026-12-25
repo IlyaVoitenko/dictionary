@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { useCallback, useEffect, useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { loadDeck, saveDeck } from '@/lib/deck';
 import { useI18n } from '@/lib/i18n';
 import { actions } from '@/lib/store';
 import { shuffle, speak } from '@/lib/study';
@@ -11,12 +12,16 @@ import type { Side, StudySet } from '@/lib/types';
 
 function Flashcards({ set }: { set: StudySet }) {
   const { t } = useI18n();
-  const [order, setOrder] = useState(() => set.cards.map((c) => c.id));
-  const [idx, setIdx] = useState(0);
+  // Колода продолжается с того места, порядка и стороны, где остановились.
+  const [saved] = useState(() => loadDeck(set));
+  const [order, setOrder] = useState(saved.order);
+  const [idx, setIdx] = useState(saved.idx);
   const [flipped, setFlipped] = useState(false);
-  const [front, setFront] = useState<Side>('term');
-  const [shuffled, setShuffled] = useState(false);
+  const [front, setFront] = useState<Side>(saved.front);
+  const [shuffled, setShuffled] = useState(saved.shuffled);
   const [starOnly, setStarOnly] = useState(false);
+  // Повтор трудных — временная колода, место в ней не запоминаем.
+  const [partial, setPartial] = useState(false);
   const [known, setKnown] = useState(0);
   const [unknown, setUnknown] = useState<string[]>([]);
   const [auto, setAuto] = useState(false);
@@ -28,6 +33,7 @@ function Flashcards({ set }: { set: StudySet }) {
     if (sh) ids = shuffle(ids);
     setShuffled(sh);
     setStarOnly(so);
+    setPartial(!!opts.ids);
     setOrder(ids);
     setIdx(0);
     setFlipped(false);
@@ -37,6 +43,12 @@ function Flashcards({ set }: { set: StudySet }) {
 
   const card = set.cards.find((c) => c.id === order[idx]);
   const finished = idx >= order.length;
+
+  useEffect(() => {
+    if (starOnly || partial) saveDeck(set.id, { front });
+    // Пройденная до конца колода в следующий раз начнётся сначала.
+    else saveDeck(set.id, { front, shuffled, order, idx: idx >= order.length ? 0 : idx });
+  }, [set.id, front, shuffled, order, idx, starOnly, partial]);
 
   const go = useCallback(
     (d: number) => {

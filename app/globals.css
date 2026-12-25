@@ -1974,3 +1974,24 @@ h2.sub {
     padding: 14px 12px;
   }
 }
+
+/* На телефоне листание карточек — отдельной строкой, остальные кнопки под ней. */
+.pager {
+  white-space: nowrap;
+}
+
+.preview-bar > .row {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 640px) {
+  .preview-bar {
+    flex-wrap: wrap;
+  }
+
+  .preview-bar .pager {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+}
