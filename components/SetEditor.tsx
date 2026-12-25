@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
-import { parseImport } from '@/lib/study';
+import { parseImportDetailed } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
 
 const blank = (): Card => ({ id: uid(), term: '', def: '' });
@@ -42,13 +42,50 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       return next;
     });
 
-  const parsed = parseImport(raw);
+  const { pairs: parsed, skipped } = parseImportDetailed(raw);
+  const [fileName, setFileName] = useState('');
+  const [fileError, setFileError] = useState<Key | ''>('');
+  const [over, setOver] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  /** Файл читается в браузере и никуда не отправляется: текст попадает в поле ниже. */
+  const readFile = async (file: File | undefined) => {
+    if (!file) return;
+    setFileError('');
+    if (file.size > 2_000_000) return setFileError('editor.fileTooBig');
+    if (!/\.(txt|csv|tsv)$/i.test(file.name) && !file.type.startsWith('text/')) {
+      return setFileError('editor.fileType');
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let text: string;
+      if (bytes[0] === 0xff && bytes[1] === 0xfe) text = new TextDecoder('utf-16le').decode(bytes);
+      else {
+        try {
+          text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } catch {
+          // Старые файлы из Windows с кириллицей.
+          text = new TextDecoder('windows-1251').decode(bytes);
+        }
+      }
+      setRaw(text);
+      setFileName(file.name);
+    } catch {
+      setFileError('editor.fileRead');
+    }
+  };
+
+  const closeImport = () => {
+    setImporting(false);
+    setFileName('');
+    setFileError('');
+  };
 
   const doImport = () => {
     const added = parsed.map(([term, def]) => ({ id: uid(), term, def }));
     setCards((cs) => [...cs.filter((c) => c.term.trim() || c.def.trim()), ...added]);
     setRaw('');
-    setImporting(false);
+    closeImport();
   };
 
   const save = () => {
@@ -235,23 +272,54 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       </div>
 
       {importing && (
-        <div className="modal-back" onClick={() => setImporting(false)}>
+        <div className="modal-back" onClick={closeImport}>
           <div className="panel modal stack" onClick={(e) => e.stopPropagation()}>
             <h2>{t('editor.import')}</h2>
             <p className="muted small">
               {t('editor.importHint')}
             </p>
+            <div
+              className={`drop ${over ? 'over' : ''}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(true);
+              }}
+              onDragLeave={() => setOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setOver(false);
+                readFile(e.dataTransfer.files[0]);
+              }}
+            >
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".txt,.csv,.tsv,text/plain,text/csv"
+                tabIndex={-1}
+                onChange={(e) => {
+                  readFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <button type="button" className="btn sm" onClick={() => fileInput.current?.click()}>
+                {t('editor.chooseFile')}
+              </button>
+              <span className="muted small">{fileName || t('editor.fileHint')}</span>
+            </div>
+            {fileError && <p className="feedback bad">{t(fileError)}</p>}
             <textarea
               className="textarea"
-              autoFocus
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
               placeholder={t('editor.importPlaceholder')}
             />
             <div className="row between">
-              <span className="muted small">{t('editor.pairs', { n: parsed.length })}</span>
+              <span className="muted small">
+                {t('editor.pairs', { n: parsed.length })}
+                {skipped > 0 && ` · ${t('editor.skipped', { n: skipped })}`}
+              </span>
               <span className="row">
-                <button className="btn ghost" onClick={() => setImporting(false)}>
+                <button className="btn ghost" onClick={closeImport}>
                   {t('common.cancel')}
                 </button>
                 <button className="btn primary" disabled={!parsed.length} onClick={doImport}>

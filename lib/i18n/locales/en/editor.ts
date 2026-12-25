@@ -14,6 +14,12 @@ const editor = {
   'editor.importHint':
     'One pair per line. Separate the word and its translation with a tab, dash, comma or semicolon — for example, copy two columns from a spreadsheet.',
   'editor.importPlaceholder': 'gato - cat\nperro - dog',
+  'editor.chooseFile': 'Choose file',
+  'editor.fileHint': 'or drop a .txt or .csv file here',
+  'editor.fileTooBig': 'The file is too big (2 MB at most).',
+  'editor.fileType': 'Only text files work: .txt, .csv or .tsv.',
+  'editor.fileRead': 'Couldn’t read the file.',
+  'editor.skipped': 'lines without a translation skipped: {n}',
   'editor.pairs': 'Pairs found: {n}',
   'editor.add': 'Add',
   'editor.termN': 'Word {n}',

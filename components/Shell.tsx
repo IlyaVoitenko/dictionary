@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Bell from '@/components/Bell';
 import Icon from '@/components/Icon';
 import LangSelect from '@/components/LangSelect';
+import Logo from '@/components/Logo';
 import { useI18n } from '@/lib/i18n';
 import { actions, useAccount, useStore } from '@/lib/store';
 import { setUi, useUi } from '@/lib/ui';
@@ -68,7 +69,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <Icon name="menu" size={24} />
           </button>
           <Link href="/" className="logo" onClick={() => setUi({ folder: null, query: '' })}>
-            <span className="logo-mark">Ew</span>
+            <Logo />
             End Words
           </Link>
         </div>
@@ -124,7 +125,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <Icon name="menu" size={24} />
           </button>
           <Link href="/" className="logo" aria-label={t('shell.logoHome')}>
-            <span className="logo-mark">Ew</span>
+            <Logo />
           </Link>
           <div className="search">
             <Icon name="search" size={18} />

@@ -73,18 +73,60 @@ export function formatTime(ms: number): string {
   return (ms / 1000).toFixed(1) + ' s';
 }
 
-/** Разбор вставленного списка: «слово — перевод» построчно. */
-export function parseImport(text: string): [string, string][] {
-  const out: [string, string][] = [];
-  for (const raw of text.split(/\r?\n/)) {
+/** Строка CSV с полями в кавычках: «"to give up","сдаваться"». Иначе null. */
+function quoted(line: string): string[] | null {
+  if (!line.startsWith('"')) return null;
+  const cells: string[] = [];
+  let cur = '';
+  let inside = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inside) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') inside = false;
+      else cur += ch;
+    } else if (ch === '"') inside = true;
+    else if (ch === ',' || ch === ';' || ch === '\t') {
+      cells.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  cells.push(cur);
+  return cells;
+}
+
+/** Разбор списка: «слово — перевод» построчно. skipped — строки, где перевода не нашлось. */
+export function parseImportDetailed(text: string): { pairs: [string, string][]; skipped: number } {
+  const pairs: [string, string][] = [];
+  let skipped = 0;
+  // Файлы из Excel начинаются с невидимой метки порядка байтов.
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n|\r/)) {
     const line = raw.trim();
     if (!line) continue;
-    const sep = ['\t', ' — ', ' – ', ' - ', ';', ',', '='].find((s) => line.includes(s));
-    if (!sep) continue;
-    const i = line.indexOf(sep);
-    const term = line.slice(0, i).trim();
-    const def = line.slice(i + sep.length).trim();
-    if (term && def) out.push([term, def]);
+    let term = '';
+    let def = '';
+    const cells = quoted(line);
+    if (cells) {
+      term = cells[0].trim();
+      def = (cells[1] ?? '').trim();
+    } else {
+      const sep = ['\t', ' — ', ' – ', ' - ', ';', ',', '='].find((s) => line.includes(s));
+      if (sep) {
+        const i = line.indexOf(sep);
+        term = line.slice(0, i).trim();
+        def = line.slice(i + sep.length).trim();
+        // Вторая колонка CSV тоже бывает в кавычках.
+        if (/^".*"$/.test(def)) def = def.slice(1, -1).replace(/""/g, '"').trim();
+      }
+    }
+    if (term && def) pairs.push([term, def]);
+    else skipped++;
   }
-  return out;
+  return { pairs, skipped };
+}
+
+export function parseImport(text: string): [string, string][] {
+  return parseImportDetailed(text).pairs;
 }

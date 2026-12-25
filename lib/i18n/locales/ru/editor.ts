@@ -13,6 +13,12 @@ const editor = {
   'editor.importHint':
     'Одна пара на строку. Слово и перевод разделите табуляцией, тире, запятой или точкой с запятой — например, скопируйте две колонки из таблицы.',
   'editor.importPlaceholder': 'cat - кошка\ndog - собака',
+  'editor.chooseFile': 'Выбрать файл',
+  'editor.fileHint': 'или перетащите сюда файл .txt или .csv',
+  'editor.fileTooBig': 'Файл слишком большой (не больше 2 МБ).',
+  'editor.fileType': 'Подходят только текстовые файлы: .txt, .csv или .tsv.',
+  'editor.fileRead': 'Не получилось прочитать файл.',
+  'editor.skipped': 'строк без перевода пропущено: {n}',
   'editor.pairs': 'Распознано пар: {n}',
   'editor.add': 'Добавить',
   'editor.termN': 'Слово {n}',
