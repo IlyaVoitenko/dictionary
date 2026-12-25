@@ -1,0 +1,31 @@
+/** Режимы с вопросами: заучивание, письмо, диктант. */
+const study = {
+  'study.mode.learn': 'Learn',
+  'study.mode.write': 'Write',
+  'study.mode.spell': 'Dictation',
+  'study.done.title': 'Done!',
+  'study.done.text_one': 'You’ve gone through {n} word. It’ll come back in Review when it’s due.',
+  'study.done.text_other': 'You’ve gone through all {n} words. They’ll come back in Review when they’re due.',
+  'study.again': 'Once more',
+  'study.finish': 'Finish',
+  'study.answerWith': 'Answer with:',
+  'study.answerWith.term': 'term',
+  'study.answerWith.def': 'translation',
+  'study.prompt.spell': 'Type the word you hear',
+  'study.prompt.choose': 'Choose the translation',
+  'study.prompt.type': 'Type the answer',
+  'study.listenAgain': 'Listen again',
+  'study.translationHint': 'Translation: {text}',
+  'study.yourAnswer': 'Your answer',
+  'study.check': 'Check',
+  'study.dontKnow': 'Don’t know',
+  'study.correct': 'Correct!',
+  'study.correctAnswer': 'Correct answer: <b>{answer}</b>',
+  'study.iWasRight': 'I was right',
+  'study.left_one': '{n} left',
+  'study.left_other': '{n} left',
+  'study.noSpeech.title': 'This browser can’t read text aloud',
+  'study.noSpeech.text': 'Dictation needs speech synthesis. Open the site in Chrome, Safari or Edge.',
+} as const;
+
+export default study;

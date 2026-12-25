@@ -2,15 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useI18n, type Key } from '@/lib/i18n';
 import { share, useAccount } from '@/lib/store';
 import type { StudySet } from '@/lib/types';
 
 export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: () => void }) {
   const acc = useAccount();
+  const { t, tErr } = useI18n();
   const [id, setId] = useState<string | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'busy'>('loading');
+  // error — код ошибки, note — ключ словаря: переводятся при выводе.
   const [error, setError] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState<Key | ''>('');
 
   const signedIn = !!acc.user;
 
@@ -36,7 +39,7 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
 
   const url = id ? `${window.location.origin}/s/${id}` : '';
 
-  const run = async (call: () => ReturnType<typeof share.get>, done: string) => {
+  const run = async (call: () => ReturnType<typeof share.get>, done: Key) => {
     setState('busy');
     setError('');
     setNote('');
@@ -49,45 +52,42 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
 
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="panel modal stack" role="dialog" aria-label="Поделиться набором" onClick={(e) => e.stopPropagation()}>
-        <h2>Поделиться набором</h2>
+      <div className="panel modal stack" role="dialog" aria-label={t('share.title')} onClick={(e) => e.stopPropagation()}>
+        <h2>{t('share.title')}</h2>
 
         {!signedIn ? (
           <>
             <p className="muted small">
-              Ссылка хранится на сервере, поэтому создать её можно только из аккаунта. Открыть набор по
-              ссылке сможет любой, вход ему не нужен.
+              {t('share.signedOut')}
             </p>
             <div className="row" style={{ justifyContent: 'flex-end' }}>
               <button className="btn ghost" onClick={onClose}>
-                Закрыть
+                {t('common.close')}
               </button>
               <Link href="/account" className="btn primary">
-                Войти
+                {t('common.signIn')}
               </Link>
             </div>
           </>
         ) : state === 'loading' ? (
-          <p className="muted small">Проверяю, есть ли ссылка…</p>
+          <p className="muted small">{t('share.checking')}</p>
         ) : (
           <>
             <p className="muted small">
-              {id
-                ? 'Любой, у кого есть ссылка, может открыть набор и скопировать его себе. Ваш прогресс и отметки по ссылке не видны. Если вы измените набор, обновите копию.'
-                : 'По ссылке любой сможет открыть этот набор и скопировать его себе. Ваш прогресс и отметки по ссылке не видны.'}
+              {id ? t('share.hintShared') : t('share.hintNew')}
             </p>
             {id && (
               <input
                 className="input"
                 readOnly
                 value={url}
-                aria-label="Ссылка на набор"
+                aria-label={t('share.linkLabel')}
                 onFocus={(e) => e.target.select()}
               />
             )}
             {(error || note) && (
               <div className={`feedback ${error ? 'bad' : 'ok'}`} role="status" style={{ marginTop: 0 }}>
-                {error || note}
+                {error ? tErr(error) : note && t(note)}
               </div>
             )}
             <div className="row" style={{ justifyContent: 'flex-end' }}>
@@ -96,39 +96,39 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
                   <button
                     className="btn ghost"
                     disabled={state === 'busy'}
-                    onClick={() => run(() => share.revoke(set.id), 'Доступ закрыт, ссылка больше не работает.')}
+                    onClick={() => run(() => share.revoke(set.id), 'share.revoked')}
                   >
-                    Закрыть доступ
+                    {t('share.revoke')}
                   </button>
                   <button
                     className="btn"
                     disabled={state === 'busy'}
-                    onClick={() => run(() => share.publish(set), 'Копия по ссылке обновлена.')}
+                    onClick={() => run(() => share.publish(set), 'share.updated')}
                   >
-                    Обновить копию
+                    {t('share.update')}
                   </button>
                   <button
                     className="btn primary"
                     onClick={async () => {
                       await navigator.clipboard.writeText(url);
                       setError('');
-                      setNote('Ссылка скопирована.');
+                      setNote('share.copied');
                     }}
                   >
-                    Скопировать ссылку
+                    {t('share.copyLink')}
                   </button>
                 </>
               ) : (
                 <>
                   <button className="btn ghost" onClick={onClose}>
-                    Закрыть
+                    {t('common.close')}
                   </button>
                   <button
                     className="btn primary"
                     disabled={state === 'busy'}
-                    onClick={() => run(() => share.publish(set), 'Ссылка создана.')}
+                    onClick={() => run(() => share.publish(set), 'share.created')}
                   >
-                    Создать ссылку
+                    {t('share.create')}
                   </button>
                 </>
               )}

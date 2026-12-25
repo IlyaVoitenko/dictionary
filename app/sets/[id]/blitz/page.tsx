@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
 import { distractors, toItems } from '@/lib/study';
 import type { Item, StudySet } from '@/lib/types';
@@ -27,6 +28,7 @@ function makePair(items: Item[], prev?: Item): Pair {
 }
 
 function Blitz({ set }: { set: StudySet }) {
+  const { t, tn, rich } = useI18n();
   const best = useStore().scores[`blitz:${set.id}`] ?? 0;
   const [items] = useState(() => toItems(set));
   const [phase, setPhase] = useState<'idle' | 'play' | 'done'>('idle');
@@ -45,8 +47,8 @@ function Blitz({ set }: { set: StudySet }) {
 
   useEffect(() => {
     if (phase !== 'play') return;
-    const t = setInterval(() => setLeft((l) => l - 1), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setLeft((l) => l - 1), 1000);
+    return () => clearInterval(timer);
   }, [phase]);
 
   useEffect(() => {
@@ -81,8 +83,8 @@ function Blitz({ set }: { set: StudySet }) {
     <div className="container narrow">
       <StudyHead
         set={set}
-        mode="Блиц"
-        right={phase === 'play' ? <span className="timer">{Math.max(0, left)} с</span> : null}
+        mode={t('blitz.title')}
+        right={phase === 'play' ? <span className="timer">{t('common.secondsShort', { n: Math.max(0, left) })}</span> : null}
       />
 
       {phase === 'play' && pair ? (
@@ -91,7 +93,7 @@ function Blitz({ set }: { set: StudySet }) {
             <i style={{ width: `${(Math.max(0, left) / ROUND) * 100}%` }} />
           </div>
           <div className={`question game-card ${flash ?? ''}`} key={score + ':' + left}>
-            <span className="q-label">Это верный перевод?</span>
+            <span className="q-label">{t('blitz.question')}</span>
             <div className="q-text" style={{ marginBottom: 8 }}>
               {pair.item.term}
             </div>
@@ -100,15 +102,15 @@ function Blitz({ set }: { set: StudySet }) {
             </div>
             <div className="opts plain">
               <button className="opt" onClick={() => answer(false)}>
-                Нет
+                {t('blitz.no')}
               </button>
               <button className="opt" onClick={() => answer(true)}>
-                Да
+                {t('blitz.yes')}
               </button>
             </div>
           </div>
           <p className="muted small center" style={{ marginTop: 14 }}>
-            Очки: <b>{score}</b>. Стрелка влево — «нет», вправо — «да». Ошибка отнимает {PENALTY} секунды.
+            {rich('blitz.score', { b: (x) => <b>{x}</b> }, { score })} {t('blitz.keys')} {tn('blitz.penalty', PENALTY)}
           </p>
         </>
       ) : (
@@ -117,25 +119,25 @@ function Blitz({ set }: { set: StudySet }) {
             <>
               <div className="score">{score}</div>
               <p className="muted">
-                {score > 0 && score >= best ? 'Новый рекорд!' : `Ваш рекорд: ${best}`}
+                {score > 0 && score >= best ? t('common.newRecord') : t('common.yourRecord', { value: best })}
               </p>
             </>
           ) : (
             <>
-              <h1>Блиц</h1>
+              <h1>{t('blitz.title')}</h1>
               <p className="muted">
-                За {ROUND} секунд решите как можно больше пар: верный перевод или нет. Ошибка отнимает{' '}
-                {PENALTY} секунды.{best ? ` Ваш рекорд: ${best}.` : ''}
+                {tn('blitz.intro', ROUND)} {tn('blitz.penalty', PENALTY)}
+                {best ? ` ${t('common.yourRecord', { value: best })}.` : ''}
               </p>
             </>
           )}
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn primary lg" onClick={start}>
-              {phase === 'done' ? 'Сыграть ещё' : 'Начать'}
+              {t(phase === 'done' ? 'common.playAgain' : 'common.start')}
             </button>
             {phase === 'done' && (
               <Link href={`/sets/${set.id}`} className="btn lg">
-                К набору
+                {t('common.toSet')}
               </Link>
             )}
           </div>

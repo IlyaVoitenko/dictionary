@@ -10,13 +10,13 @@ import {
 } from '@/lib/server/auth';
 import { db } from '@/lib/server/db';
 
-const WRONG = 'Неверная почта или пароль.';
+const WRONG = 'wrong_credentials';
 
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail(403, 'Запрос отклонён.');
+  if (!sameOrigin(req)) return fail(403, 'rejected');
   const body = (await req.json().catch(() => null)) as { email?: unknown; password?: unknown } | null;
   if (!body || typeof body.email !== 'string' || typeof body.password !== 'string') {
-    return fail(400, 'Укажите почту и пароль.');
+    return fail(400, 'credentials_required');
   }
   const email = body.email.trim().toLowerCase().slice(0, 254);
   const password = body.password.slice(0, 200);
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const tooMany =
     (await limited(`login:${email}`, 15, 15 * 60 * 1000)) ||
     (await limited(`login-ip:${clientIp(req)}`, 60, 15 * 60 * 1000));
-  if (tooMany) return fail(429, 'Слишком много попыток. Попробуйте через 15 минут.');
+  if (tooMany) return fail(429, 'too_many_attempts_15');
 
   const res = await (await db()).execute({
     sql: 'SELECT id, pass FROM users WHERE email = ?',

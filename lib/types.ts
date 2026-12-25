@@ -45,21 +45,19 @@ export interface Item {
 
 export type Side = 'term' | 'def';
 
-export const LANGS: { code: string; name: string; bcp: string }[] = [
-  { code: 'en', name: 'Английский', bcp: 'en-US' },
-  { code: 'ru', name: 'Русский', bcp: 'ru-RU' },
-  { code: 'uk', name: 'Украинский', bcp: 'uk-UA' },
-  { code: 'de', name: 'Немецкий', bcp: 'de-DE' },
-  { code: 'es', name: 'Испанский', bcp: 'es-ES' },
-  { code: 'fr', name: 'Французский', bcp: 'fr-FR' },
-  { code: 'it', name: 'Итальянский', bcp: 'it-IT' },
-  { code: 'pl', name: 'Польский', bcp: 'pl-PL' },
-  { code: 'pt', name: 'Португальский', bcp: 'pt-PT' },
-  { code: 'tr', name: 'Турецкий', bcp: 'tr-TR' },
-  { code: 'zh', name: 'Китайский', bcp: 'zh-CN' },
-  { code: 'ja', name: 'Японский', bcp: 'ja-JP' },
-  { code: 'ko', name: 'Корейский', bcp: 'ko-KR' },
+/** Языки наборов. Названия для показа даёт langName из lib/i18n — на языке интерфейса. */
+export const LANGS: { code: string; bcp: string }[] = [
+  { code: 'en', bcp: 'en-US' },
+  { code: 'ru', bcp: 'ru-RU' },
+  { code: 'uk', bcp: 'uk-UA' },
+  { code: 'de', bcp: 'de-DE' },
+  { code: 'es', bcp: 'es-ES' },
+  { code: 'fr', bcp: 'fr-FR' },
+  { code: 'it', bcp: 'it-IT' },
+  { code: 'pl', bcp: 'pl-PL' },
+  { code: 'pt', bcp: 'pt-PT' },
+  { code: 'tr', bcp: 'tr-TR' },
+  { code: 'zh', bcp: 'zh-CN' },
+  { code: 'ja', bcp: 'ja-JP' },
+  { code: 'ko', bcp: 'ko-KR' },
 ];
-
-export const langName = (code: string) =>
-  LANGS.find((l) => l.code === code)?.name ?? code;

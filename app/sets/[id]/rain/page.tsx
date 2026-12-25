@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
 import { isCorrect, shuffle, toItems } from '@/lib/study';
 import type { Item, StudySet } from '@/lib/types';
@@ -17,6 +18,7 @@ interface Drop {
 const LIVES = 3;
 
 function Rain({ set }: { set: StudySet }) {
+  const { t, rich } = useI18n();
   const best = useStore().scores[`rain:${set.id}`] ?? 0;
   const [items] = useState(() => toItems(set));
   const [phase, setPhase] = useState<'idle' | 'play' | 'done'>('idle');
@@ -58,11 +60,11 @@ function Rain({ set }: { set: StudySet }) {
   useEffect(() => {
     if (phase !== 'play') return;
     let raf = 0;
-    const loop = (t: number) => {
+    const loop = (now: number) => {
       const g = game.current;
       // После сворачивания вкладки время не «догоняется» одним скачком.
-      const dt = Math.min(60, t - (g.last || t));
-      g.last = t;
+      const dt = Math.min(60, now - (g.last || now));
+      g.last = now;
       g.clock += dt;
       const floor = (field.current?.clientHeight ?? 420) - 44;
 
@@ -112,10 +114,10 @@ function Rain({ set }: { set: StudySet }) {
     <div className="container narrow">
       <StudyHead
         set={set}
-        mode="Лавина"
+        mode={t('rain.title')}
         right={
           phase === 'play' ? (
-            <span className="timer row" style={{ gap: 6, flexWrap: 'nowrap' }} aria-label={`Очки: ${g.score}, жизней: ${g.lives}`}>
+            <span className="timer row" style={{ gap: 6, flexWrap: 'nowrap' }} aria-label={t('rain.status', { score: g.score, lives: g.lives })}>
               {g.score}
               {Array.from({ length: LIVES }, (_, i) => (
                 <span key={i} className={`life ${i < g.lives ? 'on' : ''}`} />
@@ -143,21 +145,17 @@ function Rain({ set }: { set: StudySet }) {
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder="Введите слово и нажмите Enter"
-              aria-label="Слово для падающего перевода"
+              placeholder={t('rain.placeholder')}
+              aria-label={t('rain.inputLabel')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button className="btn primary">Отправить</button>
+            <button className="btn primary">{t('rain.send')}</button>
           </form>
           <p className="muted small center" style={{ marginTop: 10, minHeight: 22 }} role="status">
-            {missed ? (
-              <>
-                Упало: {missed.def} — <b>{missed.term}</b>
-              </>
-            ) : (
-              'Переводы падают сверху. Напишите слово раньше, чем его перевод коснётся земли.'
-            )}
+            {missed
+              ? rich('rain.missed', { b: (x) => <b>{x}</b> }, { def: missed.def, term: missed.term })
+              : t('rain.hint')}
           </p>
         </>
       ) : (
@@ -166,32 +164,31 @@ function Rain({ set }: { set: StudySet }) {
             <>
               <div className="score">{g.score}</div>
               <p className="muted">
-                {g.score > 0 && g.score >= best ? 'Новый рекорд!' : `Ваш рекорд: ${best}`}
+                {g.score > 0 && g.score >= best ? t('common.newRecord') : t('common.yourRecord', { value: best })}
                 {missed && (
                   <>
                     <br />
-                    Последнее упавшее: {missed.def} — <b>{missed.term}</b>
+                    {rich('rain.lastMissed', { b: (x) => <b>{x}</b> }, { def: missed.def, term: missed.term })}
                   </>
                 )}
               </p>
             </>
           ) : (
             <>
-              <h1>Лавина</h1>
+              <h1>{t('rain.title')}</h1>
               <p className="muted">
-                Сверху падают переводы. Успейте написать слово, пока перевод не коснулся земли. Три
-                промаха — и игра окончена, а скорость растёт с каждым пойманным словом.
-                {best ? ` Ваш рекорд: ${best}.` : ''}
+                {t('rain.intro')}
+                {best ? ` ${t('common.yourRecord', { value: best })}.` : ''}
               </p>
             </>
           )}
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn primary lg" onClick={start}>
-              {phase === 'done' ? 'Сыграть ещё' : 'Начать'}
+              {t(phase === 'done' ? 'common.playAgain' : 'common.start')}
             </button>
             {phase === 'done' && (
               <Link href={`/sets/${set.id}`} className="btn lg">
-                К набору
+                {t('common.toSet')}
               </Link>
             )}
           </div>

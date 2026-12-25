@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { useState } from 'react';
 import Learn from '@/components/Learn';
+import { useI18n } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { toItems } from '@/lib/study';
 import type { Item } from '@/lib/types';
@@ -12,10 +13,11 @@ const LIMIT = 20;
 
 export default function Review() {
   const s = useStore();
+  const { t } = useI18n();
   // Список фиксируется в начале занятия, иначе он менялся бы после каждого ответа.
   const [session, setSession] = useState<{ items: Item[]; pool: Item[] } | null>(null);
 
-  if (!s.loaded) return <div className="loading">Загрузка…</div>;
+  if (!s.loaded) return <div className="loading">{t('common.loading')}</div>;
 
   const pool = s.sets.flatMap(toItems);
   const now = Date.now();
@@ -27,10 +29,10 @@ export default function Review() {
     return (
       <div className="container narrow">
         <div className="study-head">
-          <span className="mode-name">Повторение</span>
+          <span className="mode-name">{t('review.title')}</span>
           <span />
           <span className="right">
-            <Link href="/" className="icon-btn bordered" aria-label="Закрыть и вернуться на главную">
+            <Link href="/" className="icon-btn bordered" aria-label={t('review.close')}>
               <Icon name="close" />
             </Link>
           </span>
@@ -43,11 +45,9 @@ export default function Review() {
   return (
     <div className="container narrow">
       <div className="panel center stack" style={{ padding: 40 }}>
-        <h1>{due.length ? `К повторению: ${due.length}` : 'На сегодня всё'}</h1>
+        <h1>{due.length ? t('review.due', { n: due.length }) : t('review.done')}</h1>
         <p className="muted">
-          {due.length
-            ? 'Приложение само подбирает слова, которые пора освежить: чем увереннее ответ, тем реже слово возвращается.'
-            : 'Слова появятся здесь, когда придёт время их освежить. А пока можно изучить новый набор.'}
+          {due.length ? t('review.hintDue') : t('review.hintDone')}
         </p>
         <div className="row" style={{ justifyContent: 'center' }}>
           {due.length > 0 ? (
@@ -55,11 +55,11 @@ export default function Review() {
               className="btn primary lg"
               onClick={() => setSession({ items: due.slice(0, LIMIT), pool })}
             >
-              Начать ({Math.min(LIMIT, due.length)})
+              {t('review.start', { n: Math.min(LIMIT, due.length) })}
             </button>
           ) : (
             <Link href="/" className="btn primary">
-              К наборам
+              {t('review.toSets')}
             </Link>
           )}
         </div>

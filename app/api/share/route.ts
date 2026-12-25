@@ -9,7 +9,7 @@ const MAX_SHARES = 500;
 /** Есть ли у набора ссылка: { id } или { id: null }. */
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return fail(401, 'Сначала войдите в аккаунт.');
+  if (!user) return fail(401, 'auth_required');
   const setId = new URL(req.url).searchParams.get('set') ?? '';
   const row = (
     await (await db()).execute({
@@ -22,21 +22,21 @@ export async function GET(req: Request) {
 
 /** Создаёт ссылку на набор или обновляет копию, которая по ней открывается. */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail(403, 'Запрос отклонён.');
+  if (!sameOrigin(req)) return fail(403, 'rejected');
   const user = await currentUser();
-  if (!user) return fail(401, 'Сначала войдите в аккаунт.');
+  if (!user) return fail(401, 'auth_required');
   if (await limited(`share:${user.id}`, 60, 15 * 60 * 1000)) {
-    return fail(429, 'Слишком много запросов. Попробуйте позже.');
+    return fail(429, 'too_many_requests');
   }
   const text = await req.text();
-  if (text.length > MAX_BYTES) return fail(413, 'Набор слишком большой для ссылки.');
+  if (text.length > MAX_BYTES) return fail(413, 'set_too_big');
   let set;
   try {
     set = sanitizeDoc({ sets: [JSON.parse(text).set] })?.sets[0];
   } catch {
     set = undefined;
   }
-  if (!set || !set.title.trim() || set.cards.length === 0) return fail(400, 'Некорректный набор.');
+  if (!set || !set.title.trim() || set.cards.length === 0) return fail(400, 'invalid_set');
 
   // По ссылке уходит только содержание: без звёздочек, папки и прогресса владельца.
   const data = JSON.stringify({
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   }
   const count = (await d.execute({ sql: 'SELECT COUNT(*) AS n FROM shares WHERE user_id = ?', args: [user.id] }))
     .rows[0];
-  if (Number(count?.n ?? 0) >= MAX_SHARES) return fail(400, 'Слишком много ссылок. Закройте ненужные.');
+  if (Number(count?.n ?? 0) >= MAX_SHARES) return fail(400, 'too_many_shares');
   const id = randomBytes(12).toString('base64url');
   await d.execute({
     sql: 'INSERT INTO shares (id, user_id, set_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
@@ -72,9 +72,9 @@ export async function POST(req: Request) {
 
 /** Закрывает доступ по ссылке. */
 export async function DELETE(req: Request) {
-  if (!sameOrigin(req)) return fail(403, 'Запрос отклонён.');
+  if (!sameOrigin(req)) return fail(403, 'rejected');
   const user = await currentUser();
-  if (!user) return fail(401, 'Сначала войдите в аккаунт.');
+  if (!user) return fail(401, 'auth_required');
   const setId = new URL(req.url).searchParams.get('set') ?? '';
   await (await db()).execute({
     sql: 'DELETE FROM shares WHERE user_id = ? AND set_id = ?',

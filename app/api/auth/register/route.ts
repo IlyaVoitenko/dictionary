@@ -13,12 +13,12 @@ import {
 import { db } from '@/lib/server/db';
 
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail(403, 'Запрос отклонён.');
-  if (!(await signupOpen())) return fail(403, 'Регистрация закрыта.');
+  if (!sameOrigin(req)) return fail(403, 'rejected');
+  if (!(await signupOpen())) return fail(403, 'signup_closed');
   const creds = parseCredentials(await req.json().catch(() => null));
   if (typeof creds === 'string') return fail(400, creds);
   if (await limited(`reg:${clientIp(req)}`, 10, 60 * 60 * 1000)) {
-    return fail(429, 'Слишком много попыток. Попробуйте позже.');
+    return fail(429, 'too_many_attempts');
   }
 
   const id = randomUUID();
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       args: [id, creds.email, pass, Date.now()],
     });
   } catch {
-    return fail(409, 'Аккаунт с такой почтой уже есть. Попробуйте войти.');
+    return fail(409, 'email_taken');
   }
   await startSession(id);
   return json({ user: { id, email: creds.email } });

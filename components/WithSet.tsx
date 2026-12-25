@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import Icon from '@/components/Icon';
+import { useI18n } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import type { StudySet } from '@/lib/types';
 
@@ -11,16 +12,17 @@ import type { StudySet } from '@/lib/types';
 export default function WithSet({ children }: { children: (set: StudySet) => ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const s = useStore();
-  if (!s.loaded) return <div className="loading">Загрузка…</div>;
+  const { t } = useI18n();
+  if (!s.loaded) return <div className="loading">{t('common.loading')}</div>;
   const set = s.sets.find((x) => x.id === id);
   if (!set) {
     return (
       <div className="container narrow center stack" style={{ paddingTop: 60 }}>
-        <h1>Набор не найден</h1>
-        <p className="muted">Возможно, он был удалён или открыт в другом браузере.</p>
+        <h1>{t('shell.setMissing.title')}</h1>
+        <p className="muted">{t('shell.setMissing.text')}</p>
         <div>
           <Link href="/" className="btn primary">
-            На главную
+            {t('common.toHome')}
           </Link>
         </div>
       </div>
@@ -31,6 +33,7 @@ export default function WithSet({ children }: { children: (set: StudySet) => Rea
 
 /** Шапка тренировки: режим слева, набор по центру, выход справа. */
 export function StudyHead({ set, mode, right }: { set: StudySet; mode: string; right?: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="study-head">
       <span className="mode-name">{mode}</span>
@@ -40,8 +43,8 @@ export function StudyHead({ set, mode, right }: { set: StudySet; mode: string; r
         <Link
           href={`/sets/${set.id}`}
           className="icon-btn bordered"
-          aria-label="Закрыть и вернуться к набору"
-          title="Вернуться к набору"
+          aria-label={t('shell.study.closeLabel')}
+          title={t('shell.study.close')}
         >
           <Icon name="close" />
         </Link>

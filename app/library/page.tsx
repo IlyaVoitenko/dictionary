@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
-import { lastStudied, setStats, words } from '@/lib/insights';
+import { useI18n } from '@/lib/i18n';
+import { lastStudied, setStats } from '@/lib/insights';
 import { actions, useStore } from '@/lib/store';
-import { langName } from '@/lib/types';
 import { setUi } from '@/lib/ui';
 
 type Tab = 'sets' | 'folders';
@@ -13,23 +13,25 @@ type Sort = 'recent' | 'created' | 'title' | 'progress';
 
 const DAY = 86_400_000;
 
-function when(t: number): string {
-  if (!t) return 'Ещё не изучали';
-  const days = Math.floor((Date.now() - t) / DAY);
-  if (days <= 0) return 'Сегодня';
-  if (days === 1) return 'Вчера';
-  if (days < 7) return 'На этой неделе';
-  if (days < 31) return 'В этом месяце';
-  return 'Давно';
+/** Ключ подписи группы: когда набор изучали в последний раз. */
+function when(at: number) {
+  if (!at) return 'library.when.never';
+  const days = Math.floor((Date.now() - at) / DAY);
+  if (days <= 0) return 'library.when.today';
+  if (days === 1) return 'library.when.yesterday';
+  if (days < 7) return 'library.when.week';
+  if (days < 31) return 'library.when.month';
+  return 'library.when.long';
 }
 
 export default function Library() {
   const s = useStore();
+  const { t, tn, langName } = useI18n();
   const [tab, setTab] = useState<Tab>('sets');
   const [sort, setSort] = useState<Sort>('recent');
   const [filter, setFilter] = useState('');
 
-  if (!s.loaded) return <div className="loading">Загрузка…</div>;
+  if (!s.loaded) return <div className="loading">{t('common.loading')}</div>;
 
   const f = filter.trim().toLowerCase();
   const rows = s.sets
@@ -45,26 +47,26 @@ export default function Library() {
     });
 
   // При сортировке по недавним наборы группируются по времени последнего занятия.
-  const groups: { label: string; items: typeof rows }[] = [];
+  const groups: { label: ReturnType<typeof when> | ''; items: typeof rows }[] = [];
   for (const r of rows) {
-    const label = sort === 'recent' ? when(r.studied) : '';
+    const label = sort === 'recent' ? when(r.studied) : ('' as const);
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.items.push(r);
     else groups.push({ label, items: [r] });
   }
 
   const newFolder = () => {
-    const name = prompt('Название папки')?.trim();
+    const name = prompt(t('shell.folderPrompt'))?.trim();
     if (name) actions.addFolder(name);
   };
 
   return (
     <div className="container stack" style={{ maxWidth: 880 }}>
-      <h1>Ваша библиотека</h1>
+      <h1>{t('library.title')}</h1>
 
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'sets'} className={tab === 'sets' ? 'active' : ''} onClick={() => setTab('sets')}>
-          Наборы ({s.sets.length})
+          {t('library.tab.sets', { n: s.sets.length })}
         </button>
         <button
           role="tab"
@@ -72,7 +74,7 @@ export default function Library() {
           className={tab === 'folders' ? 'active' : ''}
           onClick={() => setTab('folders')}
         >
-          Папки ({s.folders.length})
+          {t('library.tab.folders', { n: s.folders.length })}
         </button>
       </div>
 
@@ -84,18 +86,18 @@ export default function Library() {
               style={{ background: 'var(--surface)' }}
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              aria-label="Сортировка"
+              aria-label={t('library.sort.label')}
             >
-              <option value="recent">Недавно изученные</option>
-              <option value="created">Недавно созданные</option>
-              <option value="title">По названию</option>
-              <option value="progress">По прогрессу</option>
+              <option value="recent">{t('library.sort.recent')}</option>
+              <option value="created">{t('library.sort.created')}</option>
+              <option value="title">{t('library.sort.title')}</option>
+              <option value="progress">{t('library.sort.progress')}</option>
             </select>
             <input
               className="input"
               style={{ maxWidth: 280, background: 'var(--surface)' }}
-              placeholder="Фильтр по названию"
-              aria-label="Фильтр по названию"
+              placeholder={t('library.filter')}
+              aria-label={t('library.filter')}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
@@ -103,13 +105,13 @@ export default function Library() {
 
           {rows.length === 0 && (
             <div className="panel center stack">
-              <p className="muted">{f ? 'Наборов с таким названием нет.' : 'В библиотеке пока нет наборов.'}</p>
+              <p className="muted">{f ? t('library.empty.filtered') : t('library.empty.all')}</p>
               <div className="row" style={{ justifyContent: 'center' }}>
                 <Link href="/sets/new" className="btn primary">
-                  Создать набор
+                  {t('common.createSet')}
                 </Link>
                 <Link href="/catalog" className="btn">
-                  Открыть каталог
+                  {t('common.openCatalog')}
                 </Link>
               </div>
             </div>
@@ -117,17 +119,17 @@ export default function Library() {
 
           {groups.map((g) => (
             <div key={g.label} className="stack" style={{ gap: 10 }}>
-              {g.label && <div className="group-label">{g.label}</div>}
+              {g.label && <div className="group-label">{t(g.label)}</div>}
               {g.items.map(({ set, stats }) => (
                 <Link key={set.id} href={`/sets/${set.id}`} className="lib-row">
                   <span className="meta">
-                    {words(stats.total)}
+                    {tn('common.words', stats.total)}
                     <span className="sep" />
                     {langName(set.termLang)} → {langName(set.defLang)}
                     {stats.mastered + stats.learning > 0 && (
                       <>
                         <span className="sep" />
-                        {Math.round((stats.mastered / (stats.total || 1)) * 100)}% выучено
+                        {t('library.percentMastered', { percent: Math.round((stats.mastered / (stats.total || 1)) * 100) })}
                       </>
                     )}
                   </span>
@@ -141,7 +143,7 @@ export default function Library() {
         <>
           {s.folders.length === 0 && (
             <div className="panel center stack">
-              <p className="muted">Папки помогают разложить наборы по темам или уровням.</p>
+              <p className="muted">{t('library.folders.empty')}</p>
             </div>
           )}
           {s.folders.map((folder) => {
@@ -154,7 +156,7 @@ export default function Library() {
                 onClick={() => setUi({ folder: folder.id, query: '' })}
               >
                 <span className="meta">
-                  {count} {count === 1 ? 'набор' : count >= 2 && count <= 4 ? 'набора' : 'наборов'}
+                  {tn('common.sets', count)}
                 </span>
                 <span className="title row" style={{ gap: 10 }}>
                   <Icon name="folder" />
@@ -165,7 +167,7 @@ export default function Library() {
           })}
           <div>
             <button className="btn" onClick={newFolder}>
-              Создать папку
+              {t('library.folders.create')}
             </button>
           </div>
         </>

@@ -4,11 +4,13 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { useCallback, useEffect, useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions } from '@/lib/store';
 import { shuffle, speak } from '@/lib/study';
 import type { Side, StudySet } from '@/lib/types';
 
 function Flashcards({ set }: { set: StudySet }) {
+  const { t } = useI18n();
   const [order, setOrder] = useState(() => set.cards.map((c) => c.id));
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -73,8 +75,8 @@ function Flashcards({ set }: { set: StudySet }) {
   // Автопрокрутка: показать сторону, перевернуть, перейти к следующей карточке.
   useEffect(() => {
     if (!auto || !card) return;
-    const t = setTimeout(() => (flipped ? go(1) : setFlipped(true)), 2600);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => (flipped ? go(1) : setFlipped(true)), 2600);
+    return () => clearTimeout(timer);
   }, [auto, card, flipped, go]);
 
   const back: Side = front === 'term' ? 'def' : 'term';
@@ -84,7 +86,7 @@ function Flashcards({ set }: { set: StudySet }) {
     <div className="container narrow">
       <StudyHead
         set={set}
-        mode="Карточки"
+        mode={t('flashcards.title')}
         right={
           <span className="muted small">
             {Math.min(idx + 1, order.length)} / {order.length}
@@ -101,16 +103,16 @@ function Flashcards({ set }: { set: StudySet }) {
           aria-pressed={shuffled}
           onClick={() => rebuild({ shuffled: !shuffled })}
         >
-          Перемешать
+          {t('flashcards.shuffle')}
         </button>
         <button
           className={`chip ${starOnly ? 'active' : ''}`}
           aria-pressed={starOnly}
           disabled={!starOnly && starredCount === 0}
-          title={starredCount === 0 ? 'Сначала отметьте слова звёздочкой' : undefined}
+          title={starredCount === 0 ? t('flashcards.starFirst') : undefined}
           onClick={() => rebuild({ starOnly: !starOnly })}
         >
-          Только отмеченные
+          {t('flashcards.starredOnly')}
         </button>
         <button
           className={`chip ${auto ? 'active' : ''}`}
@@ -118,32 +120,30 @@ function Flashcards({ set }: { set: StudySet }) {
           onClick={() => setAuto((a) => !a)}
         >
           <Icon name={auto ? 'pause' : 'play'} size={14} filled />
-          Автопрокрутка
+          {t('flashcards.autoplay')}
         </button>
         <button className="chip" onClick={() => setFront(back)}>
-          Сначала: {front === 'term' ? 'слово' : 'перевод'}
+          {t(front === 'term' ? 'flashcards.front.term' : 'flashcards.front.def')}
         </button>
       </div>
 
       {finished || !card ? (
         <div className="panel center stack" style={{ padding: 40 }}>
-          <h1>{order.length ? 'Колода пройдена' : 'Нет карточек'}</h1>
+          <h1>{t(order.length ? 'flashcards.done' : 'flashcards.empty')}</h1>
           {order.length > 0 && (
-            <p className="muted">
-              Знаю: {known}, ещё учу: {unknown.length}
-            </p>
+            <p className="muted">{t('flashcards.summary', { known, unknown: unknown.length })}</p>
           )}
           <div className="row" style={{ justifyContent: 'center' }}>
             {unknown.length > 0 && (
               <button className="btn warm" onClick={() => rebuild({ ids: unknown })}>
-                Повторить сложные ({unknown.length})
+                {t('flashcards.reviewHard', { n: unknown.length })}
               </button>
             )}
             <button className="btn" onClick={() => rebuild({ starOnly: false })}>
-              Заново
+              {t('flashcards.restart')}
             </button>
             <Link href={`/sets/${set.id}`} className="btn primary">
-              К набору
+              {t('common.toSet')}
             </Link>
           </div>
         </div>
@@ -152,15 +152,15 @@ function Flashcards({ set }: { set: StudySet }) {
           <button
             className={`flash ${flipped ? 'flipped' : ''}`}
             onClick={() => setFlipped((f) => !f)}
-            aria-label="Перевернуть карточку"
+            aria-label={t('flashcards.flip')}
           >
             <div className="flash-in" key={card.id}>
               <div className="face">
-                <small>{front === 'term' ? 'Слово' : 'Перевод'}</small>
+                <small>{t(front === 'term' ? 'common.term' : 'common.definition')}</small>
                 {card[front]}
               </div>
               <div className="face back">
-                <small>{back === 'term' ? 'Слово' : 'Перевод'}</small>
+                <small>{t(back === 'term' ? 'common.term' : 'common.definition')}</small>
                 {card.image && <img src={card.image} alt="" referrerPolicy="no-referrer" />}
                 {card[back]}
               </div>
@@ -169,22 +169,22 @@ function Flashcards({ set }: { set: StudySet }) {
 
           <div className="row between" style={{ marginTop: 16 }}>
             <div className="row" style={{ gap: 0 }}>
-              <button className="icon-btn" aria-label="Назад" onClick={() => go(-1)} disabled={idx === 0}>
+              <button className="icon-btn" aria-label={t('flashcards.prev')} onClick={() => go(-1)} disabled={idx === 0}>
                 <Icon name="left" />
               </button>
-              <button className="icon-btn" aria-label="Пропустить" onClick={() => go(1)}>
+              <button className="icon-btn" aria-label={t('flashcards.skip')} onClick={() => go(1)}>
                 <Icon name="right" />
               </button>
               <button
                 className="icon-btn"
-                aria-label="Произнести"
+                aria-label={t('common.speak')}
                 onClick={() => speak(card.term, set.termLang)}
               >
                 <Icon name="sound" />
               </button>
               <button
                 className={`icon-btn ${card.starred ? 'on' : ''}`}
-                aria-label="Отметить"
+                aria-label={t('flashcards.star')}
                 aria-pressed={!!card.starred}
                 onClick={() => actions.toggleStar(set.id, card.id)}
               >
@@ -193,15 +193,15 @@ function Flashcards({ set }: { set: StudySet }) {
             </div>
             <div className="row">
               <button className="btn warm" onClick={() => mark(false)}>
-                Ещё учу
+                {t('flashcards.stillLearning')}
               </button>
               <button className="btn primary" onClick={() => mark(true)}>
-                Знаю
+                {t('flashcards.know')}
               </button>
             </div>
           </div>
           <p className="muted small center" style={{ marginTop: 18 }}>
-            Пробел переворачивает карточку, стрелки листают, 1 — «ещё учу», 2 — «знаю»
+            {t('flashcards.keys')}
           </p>
         </>
       )}

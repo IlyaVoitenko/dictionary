@@ -1810,3 +1810,26 @@ h2.sub {
     top: calc(60px + env(safe-area-inset-top));
   }
 }
+
+/* ---------- выбор языка ---------- */
+
+.side-foot {
+  margin-top: auto;
+  padding: 16px 12px 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.lang-select {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+}
+
+.side-foot .lang-select {
+  flex: 1;
+  min-width: 0;
+}

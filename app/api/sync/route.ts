@@ -9,22 +9,22 @@ const MAX_BYTES = 8 * 1024 * 1024;
  * и возвращает результат — так изменения с разных устройств не затирают друг друга.
  */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail(403, 'Запрос отклонён.');
+  if (!sameOrigin(req)) return fail(403, 'rejected');
   const user = await currentUser();
-  if (!user) return fail(401, 'Сессия истекла. Войдите снова.');
+  if (!user) return fail(401, 'session_expired');
 
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES) {
-    return fail(413, 'Слишком много данных.');
+    return fail(413, 'too_much_data');
   }
   const text = await req.text();
-  if (text.length > MAX_BYTES) return fail(413, 'Слишком много данных.');
+  if (text.length > MAX_BYTES) return fail(413, 'too_much_data');
   let incoming;
   try {
     incoming = sanitizeDoc(JSON.parse(text));
   } catch {
     incoming = null;
   }
-  if (!incoming) return fail(400, 'Некорректные данные.');
+  if (!incoming) return fail(400, 'invalid_data');
 
   // Чтение и запись идут одной транзакцией, чтобы два устройства не затёрли друг друга.
   const tx = await (await db()).transaction('write');

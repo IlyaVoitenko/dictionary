@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
 import { formatTime, shuffle } from '@/lib/study';
 import type { StudySet } from '@/lib/types';
@@ -17,6 +18,7 @@ const PAIRS = 6;
 const PENALTY = 1000;
 
 function Match({ set }: { set: StudySet }) {
+  const { t } = useI18n();
   const best = useStore().best[set.id];
   const [tiles, setTiles] = useState<Tile[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -50,15 +52,15 @@ function Match({ set }: { set: StudySet }) {
 
   useEffect(() => {
     if (!running) return;
-    const t = setInterval(() => setElapsed(Date.now() - startAt), 100);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setElapsed(Date.now() - startAt), 100);
+    return () => clearInterval(timer);
   }, [running, startAt]);
 
   const pick = (tile: Tile) => {
     if (!tiles || miss.length) return;
     if (sel === null) return setSel(tile.key);
     if (sel === tile.key) return setSel(null);
-    const first = tiles.find((t) => t.key === sel)!;
+    const first = tiles.find((x) => x.key === sel)!;
     setSel(null);
     if (first.cardId === tile.cardId) {
       const nextGone = [...gone, first.key, tile.key];
@@ -79,7 +81,7 @@ function Match({ set }: { set: StudySet }) {
     <div className="container">
       <StudyHead
         set={set}
-        mode="Подбор"
+        mode={t('match.title')}
         right={running ? <span className="timer">{formatTime(elapsed + penalty)}</span> : null}
       />
 
@@ -89,41 +91,41 @@ function Match({ set }: { set: StudySet }) {
             <>
               <div className="score">{formatTime(result)}</div>
               <p className="muted">
-                {best === result ? 'Новый рекорд!' : best ? `Ваш рекорд: ${formatTime(best)}` : ''}
+                {best === result ? t('common.newRecord') : best ? t('common.yourRecord', { value: formatTime(best) }) : ''}
               </p>
             </>
           ) : (
             <>
-              <h1>Найдите пары</h1>
+              <h1>{t('match.intro.title')}</h1>
               <p className="muted">
-                Соединяйте слова с переводами как можно быстрее. Ошибка добавляет секунду.
-                {best ? ` Ваш рекорд: ${formatTime(best)}.` : ''}
+                {t('match.intro.text')}
+                {best ? ` ${t('common.yourRecord', { value: formatTime(best) })}.` : ''}
               </p>
             </>
           )}
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn primary lg" onClick={start}>
-              {result !== null ? 'Сыграть ещё' : 'Начать'}
+              {t(result !== null ? 'common.playAgain' : 'common.start')}
             </button>
             {result !== null && (
               <Link href={`/sets/${set.id}`} className="btn lg">
-                К набору
+                {t('common.toSet')}
               </Link>
             )}
           </div>
         </div>
       ) : (
         <div className="tiles">
-          {tiles.map((t) => (
+          {tiles.map((x) => (
             <button
-              key={t.key}
-              className={`tile ${sel === t.key ? 'sel' : ''} ${gone.includes(t.key) ? 'gone' : ''} ${
-                miss.includes(t.key) ? 'miss' : ''
+              key={x.key}
+              className={`tile ${sel === x.key ? 'sel' : ''} ${gone.includes(x.key) ? 'gone' : ''} ${
+                miss.includes(x.key) ? 'miss' : ''
               }`}
-              aria-pressed={sel === t.key}
-              onClick={() => pick(t)}
+              aria-pressed={sel === x.key}
+              onClick={() => pick(x)}
             >
-              {t.text}
+              {x.text}
             </button>
           ))}
         </div>

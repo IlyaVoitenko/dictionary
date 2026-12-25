@@ -2,11 +2,13 @@
 
 import { useEffect } from 'react';
 import Icon from '@/components/Icon';
-import { achievements, plural } from '@/lib/insights';
+import { useI18n } from '@/lib/i18n';
+import { achievements } from '@/lib/insights';
 import { actions, currentStreak, useStore } from '@/lib/store';
 
 export default function Achievements() {
   const s = useStore();
+  const { t, tn } = useI18n();
   const list = achievements(s);
   const doneKeys = list
     .filter((a) => a.done)
@@ -18,7 +20,7 @@ export default function Achievements() {
     if (doneKeys) actions.markSeen(doneKeys.split(','));
   }, [doneKeys]);
 
-  if (!s.loaded) return <div className="loading">Загрузка…</div>;
+  if (!s.loaded) return <div className="loading">{t('common.loading')}</div>;
 
   const done = list.filter((a) => a.done).length;
   const streak = currentStreak(s);
@@ -27,10 +29,9 @@ export default function Achievements() {
   return (
     <div className="container stack" style={{ maxWidth: 880 }}>
       <div>
-        <h1>Достижения</h1>
+        <h1>{t('achievements.title')}</h1>
         <p className="muted" style={{ marginTop: 6 }}>
-          Получено {done} из {list.length}. Сейчас серия {streak} {plural(streak, 'день', 'дня', 'дней')}, лучшая —{' '}
-          {best}.
+          {tn('achievements.summary', streak, { done, total: list.length, best })}
         </p>
       </div>
       <div className="ach-grid">
@@ -40,19 +41,19 @@ export default function Achievements() {
               <Icon name={a.id.startsWith('streak') ? 'fire' : 'star'} size={22} filled={a.done} />
             </span>
             <span className="grow">
-              <b>{a.title}</b>
-              <span className="muted small">{a.desc}</span>
+              <b>{t(`achievements.${a.id}.title`)}</b>
+              <span className="muted small">{t(`achievements.${a.id}.desc`)}</span>
               {!a.done && a.goal > 1 && (
                 <>
                   <span className="meter" role="progressbar" aria-valuenow={a.value} aria-valuemax={a.goal}>
                     <i className="m-learning" style={{ width: `${(a.value / a.goal) * 100}%` }} />
                   </span>
                   <span className="muted small">
-                    {a.value} из {a.goal}
+                    {t('achievements.progress', { value: a.value, goal: a.goal })}
                   </span>
                 </>
               )}
-              {a.done && <span className="small got">Получено</span>}
+              {a.done && <span className="small got">{t('achievements.earned')}</span>}
             </span>
           </div>
         ))}

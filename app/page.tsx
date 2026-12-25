@@ -4,26 +4,19 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import Icon from '@/components/Icon';
 import { actions, currentStreak, useAccount, useStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import { lastStudied, setStats } from '@/lib/insights';
 import { statusOf } from '@/lib/study';
-import { langName } from '@/lib/types';
 import { setUi, useUi } from '@/lib/ui';
-
-const plural = (n: number, one: string, few: string, many: string) => {
-  const a = n % 10;
-  const b = n % 100;
-  if (a === 1 && b !== 11) return one;
-  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
-  return many;
-};
 
 export default function Home() {
   const s = useStore();
   const acc = useAccount();
+  const { t, tn, rich, langName } = useI18n();
   const { query: q, folder } = useUi();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  if (!s.loaded) return <div className="loading">Загрузка…</div>;
+  if (!s.loaded) return <div className="loading">{t('common.loading')}</div>;
 
   const now = Date.now();
   let due = 0;
@@ -69,21 +62,21 @@ export default function Home() {
 
   const restore = async (file?: File) => {
     if (!file) return;
-    if (!confirm('Добавить наборы и прогресс из файла к текущим?')) return;
-    if (!actions.importAll(await file.text())) alert('Не удалось прочитать файл.');
+    if (!confirm(t('home.backup.confirm'))) return;
+    if (!actions.importAll(await file.text())) alert(t('home.backup.failed'));
   };
 
   const heading = query
-    ? `Результаты по запросу «${q.trim()}»`
+    ? t('home.results', { query: q.trim() })
     : activeFolder
       ? activeFolder.name
-      : 'Ваши наборы';
+      : t('home.yourSets');
 
   return (
     <div className="container">
       {!query && !activeFolder && jump.length > 0 && (
         <section className="stack jump-section">
-          <h2 className="home-h">{started ? 'Продолжить' : 'С чего начать'}</h2>
+          <h2 className="home-h">{started ? t('common.continue') : t('home.jump.start')}</h2>
           <div className="jump">
             {jump.map(({ set, at, stats }) => {
               const done = stats.mastered === stats.total;
@@ -98,13 +91,13 @@ export default function Home() {
                   </div>
                   <span className="muted small">
                     {done
-                      ? 'Все слова выучены'
+                      ? t('home.jump.done')
                       : at
-                        ? `Выучено ${stats.mastered} из ${stats.total}`
-                        : `${stats.total} ${plural(stats.total, 'слово', 'слова', 'слов')}, ещё не начинали`}
+                        ? t('home.jump.progress', { mastered: stats.mastered, total: stats.total })
+                        : tn('home.jump.notStarted', stats.total)}
                   </span>
                   <Link href={`/sets/${set.id}/${done ? 'flashcards' : 'learn'}`} className="btn primary pill">
-                    {done ? 'Повторить карточки' : at ? 'Продолжить' : 'Начать'}
+                    {done ? t('home.jump.flashcards') : at ? t('common.continue') : t('common.start')}
                   </Link>
                 </div>
               );
@@ -117,20 +110,20 @@ export default function Home() {
         <div className={`home-top ${due > 0 ? '' : 'calm'}`}>
           <div className="review-banner">
             <div className="txt">
-              <h2>{due > 0 ? `Пора повторить: ${due} ${plural(due, 'слово', 'слова', 'слов')}` : 'На сегодня повторять нечего'}</h2>
+              <h2>{due > 0 ? tn('home.review.due', due) : t('home.review.none')}</h2>
               <p className="muted small" style={{ marginTop: 4 }}>
                 {due > 0
-                  ? 'Пара минут сейчас — и эти слова не забудутся.'
-                  : 'Откройте набор ниже и начните с карточек или заучивания.'}
+                  ? t('home.review.dueHint')
+                  : t('home.review.noneHint')}
               </p>
             </div>
             {due > 0 ? (
               <Link href="/review" className="btn primary">
-                Начать повторение
+                {t('home.review.start')}
               </Link>
             ) : (
               <Link href="/sets/new" className="btn">
-                Создать набор
+                {t('common.createSet')}
               </Link>
             )}
           </div>
@@ -140,10 +133,8 @@ export default function Home() {
                 <Icon name="fire" size={20} filled />
               </span>
               <span>
-                <b>
-                  {streak} {plural(streak, 'день', 'дня', 'дней')} подряд
-                </b>
-                <span className="muted small">{streak ? 'Серия продолжается' : 'Начните серию сегодня'}</span>
+                <b>{tn('home.streak.days', streak)}</b>
+                <span className="muted small">{streak ? t('home.streak.on') : t('home.streak.off')}</span>
               </span>
             </div>
             <div className="streak cold">
@@ -151,10 +142,8 @@ export default function Home() {
                 <Icon name="star" size={20} />
               </span>
               <span>
-                <b>
-                  {mastered} {plural(mastered, 'слово', 'слова', 'слов')} выучено
-                </b>
-                <span className="muted small">Слово считается выученным после нескольких верных ответов</span>
+                <b>{tn('home.mastered.count', mastered)}</b>
+                <span className="muted small">{t('home.mastered.hint')}</span>
               </span>
             </div>
           </div>
@@ -169,22 +158,22 @@ export default function Home() {
               <button
                 className="btn sm"
                 onClick={() => {
-                  const name = prompt('Новое название', activeFolder.name)?.trim();
+                  const name = prompt(t('home.folder.renamePrompt'), activeFolder.name)?.trim();
                   if (name) actions.renameFolder(activeFolder.id, name);
                 }}
               >
-                Переименовать
+                {t('home.folder.rename')}
               </button>
               <button
                 className="btn sm danger"
                 onClick={() => {
-                  if (confirm(`Удалить папку «${activeFolder.name}»? Наборы останутся в библиотеке.`)) {
+                  if (confirm(t('home.folder.deleteConfirm', { name: activeFolder.name }))) {
                     actions.deleteFolder(activeFolder.id);
                     setUi({ folder: null });
                   }
                 }}
               >
-                Удалить папку
+                {t('home.folder.delete')}
               </button>
             </span>
           )}
@@ -194,17 +183,17 @@ export default function Home() {
           <div className="panel center stack">
             <p className="muted">
               {query
-                ? 'Ничего не найдено. Проверьте написание или попробуйте другое слово.'
+                ? t('home.empty.search')
                 : activeFolder
-                  ? 'В этой папке пока пусто. Набор можно переместить сюда с его страницы.'
-                  : 'Здесь появятся ваши наборы.'}
+                  ? t('home.empty.folder')
+                  : t('home.empty.all')}
             </p>
             <div className="row" style={{ justifyContent: 'center' }}>
               <Link href="/sets/new" className="btn primary">
-                Создать набор
+                {t('common.createSet')}
               </Link>
               <Link href="/catalog" className="btn">
-                Открыть каталог
+                {t('common.openCatalog')}
               </Link>
             </div>
           </div>
@@ -221,9 +210,12 @@ export default function Home() {
                   <span className="txt">
                     <b>{set.title}</b>
                     <span className="muted small">
-                      {set.cards.length} {plural(set.cards.length, 'слово', 'слова', 'слов')}, {langName(set.termLang)} →{' '}
-                      {langName(set.defLang)}
-                      {m > 0 && `, выучено ${Math.round((m / n) * 100)}%`}
+                      {t(m > 0 ? 'home.set.metaProgress' : 'home.set.meta', {
+                        words: tn('common.words', set.cards.length),
+                        from: langName(set.termLang),
+                        to: langName(set.defLang),
+                        percent: Math.round((m / n) * 100),
+                      })}
                     </span>
                   </span>
                 </Link>
@@ -237,22 +229,22 @@ export default function Home() {
         <div className="section row">
           <span className="muted small grow">
             {acc.user ? (
-              'Наборы и прогресс синхронизируются с аккаунтом.'
+              t('home.storage.synced')
             ) : (
-              <>
-                Данные хранятся только в этом браузере.{' '}
-                <Link href="/account" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>
-                  Войдите
-                </Link>
-                , чтобы они были на всех устройствах.
-              </>
+              rich('home.storage.guest', {
+                a: (text) => (
+                  <Link href="/account" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>
+                    {text}
+                  </Link>
+                ),
+              })
             )}
           </span>
           <button className="btn sm" onClick={download}>
-            Скачать копию
+            {t('home.backup.download')}
           </button>
           <button className="btn sm" onClick={() => fileRef.current?.click()}>
-            Восстановить из копии
+            {t('home.backup.restore')}
           </button>
           <input
             ref={fileRef}

@@ -1,9 +1,12 @@
 'use client';
 
+import LangSelect from '@/components/LangSelect';
 import { useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { auth, useAccount, useStore } from '@/lib/store';
 
 function SignIn({ signup }: { signup: boolean }) {
+  const { t, tErr } = useI18n();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,25 +31,23 @@ function SignIn({ signup }: { signup: boolean }) {
             aria-pressed={mode === 'login'}
             onClick={() => setMode('login')}
           >
-            Вход
+            {t('account.tab.login')}
           </button>
           <button
             className={`chip ${mode === 'register' ? 'active' : ''}`}
             aria-pressed={mode === 'register'}
             onClick={() => setMode('register')}
           >
-            Регистрация
+            {t('account.tab.register')}
           </button>
         </div>
       )}
       <p className="muted small">
-        {mode === 'login'
-          ? 'Войдите, чтобы наборы и прогресс были одинаковыми на всех устройствах.'
-          : 'Наборы и прогресс с этого устройства сохранятся в новом аккаунте.'}
+        {mode === 'login' ? t('account.hint.login') : t('account.hint.register')}
       </p>
       <form className="stack" onSubmit={submit}>
         <label className="field">
-          Почта
+          {t('account.email')}
           <input
             className="input"
             type="email"
@@ -58,7 +59,7 @@ function SignIn({ signup }: { signup: boolean }) {
           />
         </label>
         <label className="field">
-          Пароль
+          {t('account.password')}
           <input
             className="input"
             type="password"
@@ -70,14 +71,14 @@ function SignIn({ signup }: { signup: boolean }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {mode === 'register' && <span className="muted small">Не короче 8 символов.</span>}
+        {mode === 'register' && <span className="muted small">{t('account.passwordMin')}</span>}
         {error && (
           <div className="feedback bad" role="alert" style={{ marginTop: 0 }}>
-            {error}
+            {tErr(error)}
           </div>
         )}
         <button className="btn primary lg" disabled={busy}>
-          {busy ? 'Секунду…' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}
+          {busy ? t('account.wait') : mode === 'login' ? t('common.signIn') : t('account.create')}
         </button>
       </form>
     </div>
@@ -87,13 +88,14 @@ function SignIn({ signup }: { signup: boolean }) {
 function Profile() {
   const acc = useAccount();
   const s = useStore();
+  const { t, tErr, lang } = useI18n();
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
-  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; code?: string } | null>(null);
 
   const changePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,32 +103,30 @@ function Profile() {
     setPwMsg(null);
     const err = await auth.changePassword(cur, next);
     setBusy(false);
-    if (err) return setPwMsg({ ok: false, text: err });
+    if (err) return setPwMsg({ ok: false, code: err });
     setCur('');
     setNext('');
-    setPwMsg({ ok: true, text: 'Пароль изменён. На других устройствах нужно войти заново.' });
+    setPwMsg({ ok: true });
   };
 
   const words = s.sets.reduce((n, x) => n + x.cards.length, 0);
   const status =
     acc.status === 'syncing'
-      ? 'Синхронизация…'
+      ? t('account.status.syncing')
       : acc.status === 'error'
-        ? 'Нет связи с сервером — изменения сохранены на устройстве и отправятся позже.'
+        ? t('account.status.error')
         : acc.lastSync
-          ? `Синхронизировано в ${new Date(acc.lastSync).toLocaleTimeString('ru-RU', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}`
-          : 'Ожидает синхронизации';
+          ? t('account.status.synced', {
+              time: new Date(acc.lastSync).toLocaleTimeString(lang, {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            })
+          : t('account.status.pending');
 
   const logout = async () => {
     if (await auth.logout()) return;
-    if (
-      confirm(
-        'Не удалось отправить последние изменения на сервер. Если выйти сейчас, они пропадут. Всё равно выйти?',
-      )
-    ) {
+    if (confirm(t('account.signOutConfirm'))) {
       await auth.logout(true);
     }
   };
@@ -144,7 +144,7 @@ function Profile() {
     <>
       <div className="panel stack">
         <div>
-          <span className="q-label">Вы вошли как</span>
+          <span className="q-label">{t('account.signedInAs')}</span>
           <h2 style={{ marginTop: 4, overflowWrap: 'anywhere' }}>{acc.user?.email}</h2>
         </div>
         <div className="row small" role="status">
@@ -152,22 +152,22 @@ function Profile() {
           {status}
         </div>
         <p className="muted small">
-          Наборов: {s.sets.length}, слов: {words}. Изменения отправляются автоматически.
+          {t('account.summary', { sets: s.sets.length, words })}
         </p>
         <div className="row">
           <button className="btn" disabled={acc.status === 'syncing'} onClick={() => auth.syncNow()}>
-            Синхронизировать сейчас
+            {t('account.syncNow')}
           </button>
           <button className="btn" onClick={logout}>
-            Выйти
+            {t('account.signOut')}
           </button>
         </div>
       </div>
 
       <form className="panel stack" onSubmit={changePassword}>
-        <h2>Смена пароля</h2>
+        <h2>{t('account.pw.title')}</h2>
         <label className="field">
-          Текущий пароль
+          {t('account.pw.current')}
           <input
             className="input"
             type="password"
@@ -178,7 +178,7 @@ function Profile() {
           />
         </label>
         <label className="field">
-          Новый пароль, не короче 8 символов
+          {t('account.pw.new')}
           <input
             className="input"
             type="password"
@@ -191,25 +191,25 @@ function Profile() {
         </label>
         {pwMsg && (
           <div className={`feedback ${pwMsg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginTop: 0 }}>
-            {pwMsg.text}
+            {pwMsg.ok ? t('account.pw.done') : tErr(pwMsg.code)}
           </div>
         )}
         <div>
           <button className="btn" disabled={busy}>
-            Сменить пароль
+            {t('account.pw.submit')}
           </button>
         </div>
       </form>
 
       <div className="panel stack">
-        <h2>Удаление аккаунта</h2>
+        <h2>{t('account.delete.title')}</h2>
         <p className="muted small">
-          Аккаунт и его данные на сервере удалятся навсегда. Наборы останутся на этом устройстве.
+          {t('account.delete.hint')}
         </p>
         {deleting ? (
           <form className="stack" onSubmit={remove}>
             <label className="field">
-              Пароль для подтверждения
+              {t('account.delete.password')}
               <input
                 className="input"
                 type="password"
@@ -221,22 +221,22 @@ function Profile() {
             </label>
             {error && (
               <div className="feedback bad" role="alert" style={{ marginTop: 0 }}>
-                {error}
+                {tErr(error)}
               </div>
             )}
             <div className="row">
               <button type="button" className="btn ghost" onClick={() => setDeleting(false)}>
-                Отмена
+                {t('common.cancel')}
               </button>
               <button className="btn danger" disabled={busy}>
-                Удалить навсегда
+                {t('account.delete.confirm')}
               </button>
             </div>
           </form>
         ) : (
           <div>
             <button className="btn danger" onClick={() => setDeleting(true)}>
-              Удалить аккаунт
+              {t('account.delete.button')}
             </button>
           </div>
         )}
@@ -247,10 +247,17 @@ function Profile() {
 
 export default function AccountPage() {
   const acc = useAccount();
+  const { t } = useI18n();
   return (
     <div className="container narrow stack" style={{ maxWidth: 520 }}>
-      <h1>Аккаунт</h1>
-      {!acc.checked ? <div className="loading">Загрузка…</div> : acc.user ? <Profile /> : <SignIn signup={acc.signup} />}
+      <h1>{t('account.title')}</h1>
+      <div className="panel row between">
+        <label htmlFor="ui-lang" style={{ fontWeight: 700 }}>
+          {t('common.languageHint')}
+        </label>
+        <LangSelect id="ui-lang" />
+      </div>
+      {!acc.checked ? <div className="loading">{t('common.loading')}</div> : acc.user ? <Profile /> : <SignIn signup={acc.signup} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
+import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
 import { parseImport } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
@@ -12,6 +13,7 @@ const blank = (): Card => ({ id: uid(), term: '', def: '' });
 export default function SetEditor({ initial }: { initial?: StudySet }) {
   const router = useRouter();
   const { folders } = useStore();
+  const { t, langName } = useI18n();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [termLang, setTermLang] = useState(initial?.termLang ?? 'en');
@@ -22,7 +24,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
   );
   const [importing, setImporting] = useState(false);
   const [raw, setRaw] = useState('');
-  const [error, setError] = useState('');
+  // Храним ключ словаря, чтобы сообщение переводилось при смене языка.
+  const [error, setError] = useState<Key | ''>('');
   const [withImage, setWithImage] = useState<string[]>(
     () => initial?.cards.filter((c) => c.image).map((c) => c.id) ?? [],
   );
@@ -56,10 +59,10 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       })
       .filter((c) => c.term && c.def);
     if (clean.some((c) => c.image && !/^https:\/\/\S+$/.test(c.image))) {
-      return setError('Ссылка на картинку должна начинаться с https://');
+      return setError('editor.error.image');
     }
-    if (!title.trim()) return setError('Дайте набору название.');
-    if (clean.length < 2) return setError('Нужно хотя бы две заполненные карточки.');
+    if (!title.trim()) return setError('editor.error.title');
+    if (clean.length < 2) return setError('editor.error.cards');
     const now = Date.now();
     const set: StudySet = {
       id: initial?.id ?? uid(),
@@ -79,57 +82,57 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
 
   return (
     <div className="container narrow stack">
-      <h1>{initial ? 'Редактирование набора' : 'Новый набор'}</h1>
+      <h1>{initial ? t('editor.titleEdit') : t('editor.titleNew')}</h1>
 
       <div className="panel stack">
         <label className="field">
-          Название
+          {t('editor.name')}
           <input
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Например: Английский — погода"
+            placeholder={t('editor.namePlaceholder')}
           />
         </label>
         <label className="field">
-          Описание
+          {t('editor.description')}
           <input
             className="input"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Необязательно"
+            placeholder={t('editor.optional')}
           />
         </label>
         <div className="row">
           <label className="field grow">
-            Язык слов
+            {t('editor.termLang')}
             <select className="select" style={{ width: '100%' }} value={termLang} onChange={(e) => setTermLang(e.target.value)}>
               {LANGS.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.name}
+                  {langName(l.code)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field grow">
-            Язык перевода
+            {t('editor.defLang')}
             <select className="select" style={{ width: '100%' }} value={defLang} onChange={(e) => setDefLang(e.target.value)}>
               {LANGS.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.name}
+                  {langName(l.code)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field grow">
-            Папка
+            {t('editor.folder')}
             <select
               className="select"
               style={{ width: '100%' }}
               value={folderId ?? ''}
               onChange={(e) => setFolderId(e.target.value || null)}
             >
-              <option value="">Без папки</option>
+              <option value="">{t('set.noFolder')}</option>
               {folders.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}
@@ -141,9 +144,9 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       </div>
 
       <div className="row between">
-        <h2>Карточки</h2>
+        <h2>{t('editor.cards')}</h2>
         <button className="btn sm" onClick={() => setImporting(true)}>
-          Импорт списком
+          {t('editor.import')}
         </button>
       </div>
 
@@ -153,15 +156,15 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
           <input
             className="input"
             value={c.term}
-            placeholder="Слово"
-            aria-label={`Слово ${i + 1}`}
+            placeholder={t('common.term')}
+            aria-label={t('editor.termN', { n: i + 1 })}
             onChange={(e) => patch(c.id, { term: e.target.value })}
           />
           <input
             className="input def-in"
             value={c.def}
-            placeholder="Перевод"
-            aria-label={`Перевод ${i + 1}`}
+            placeholder={t('common.definition')}
+            aria-label={t('editor.defN', { n: i + 1 })}
             onChange={(e) => patch(c.id, { def: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === 'Tab' && !e.shiftKey && i === cards.length - 1) {
@@ -172,8 +175,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
           <span className="row" style={{ gap: 0, flexWrap: 'nowrap' }}>
             <button
               className={`icon-btn ${c.image ? 'on' : ''}`}
-              aria-label="Картинка"
-              title="Картинка по ссылке"
+              aria-label={t('editor.image')}
+              title={t('editor.imageTitle')}
               aria-expanded={withImage.includes(c.id)}
               onClick={() =>
                 setWithImage((w) => (w.includes(c.id) ? w.filter((x) => x !== c.id) : [...w, c.id]))
@@ -181,12 +184,12 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
             >
               <Icon name="image" size={18} />
             </button>
-            <button className="icon-btn" aria-label="Выше" onClick={() => move(i, -1)} disabled={i === 0}>
+            <button className="icon-btn" aria-label={t('editor.moveUp')} onClick={() => move(i, -1)} disabled={i === 0}>
               ↑
             </button>
             <button
               className="icon-btn"
-              aria-label="Ниже"
+              aria-label={t('editor.moveDown')}
               onClick={() => move(i, 1)}
               disabled={i === cards.length - 1}
             >
@@ -194,7 +197,7 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
             </button>
             <button
               className="icon-btn"
-              aria-label="Удалить карточку"
+              aria-label={t('editor.deleteCard')}
               onClick={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
             >
               <Icon name="close" size={18} />
@@ -205,8 +208,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
               className="input img-in"
               type="url"
               value={c.image ?? ''}
-              placeholder="Ссылка на картинку, https://…"
-              aria-label={`Ссылка на картинку ${i + 1}`}
+              placeholder={t('editor.imagePlaceholder')}
+              aria-label={t('editor.imageN', { n: i + 1 })}
               onChange={(e) => patch(c.id, { image: e.target.value })}
             />
           )}
@@ -214,19 +217,19 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       ))}
 
       <button className="btn" onClick={() => setCards((cs) => [...cs, blank()])}>
-        + Добавить карточку
+        {t('editor.addCard')}
       </button>
 
       <div className="sticky-bar row between">
         <span className="small" style={{ color: 'var(--bad)' }} role="alert">
-          {error}
+          {error && t(error)}
         </span>
         <span className="row">
           <button className="btn ghost" onClick={() => router.back()}>
-            Отмена
+            {t('common.cancel')}
           </button>
           <button className="btn primary" onClick={save}>
-            Сохранить
+            {t('common.save')}
           </button>
         </span>
       </div>
@@ -234,26 +237,25 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       {importing && (
         <div className="modal-back" onClick={() => setImporting(false)}>
           <div className="panel modal stack" onClick={(e) => e.stopPropagation()}>
-            <h2>Импорт списком</h2>
+            <h2>{t('editor.import')}</h2>
             <p className="muted small">
-              Одна пара на строку. Слово и перевод разделите табуляцией, тире, запятой или точкой с
-              запятой — например, скопируйте две колонки из таблицы.
+              {t('editor.importHint')}
             </p>
             <textarea
               className="textarea"
               autoFocus
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
-              placeholder={'cat - кошка\ndog - собака'}
+              placeholder={t('editor.importPlaceholder')}
             />
             <div className="row between">
-              <span className="muted small">Распознано пар: {parsed.length}</span>
+              <span className="muted small">{t('editor.pairs', { n: parsed.length })}</span>
               <span className="row">
                 <button className="btn ghost" onClick={() => setImporting(false)}>
-                  Отмена
+                  {t('common.cancel')}
                 </button>
                 <button className="btn primary" disabled={!parsed.length} onClick={doImport}>
-                  Добавить
+                  {t('editor.add')}
                 </button>
               </span>
             </div>

@@ -6,27 +6,29 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import ShareDialog from '@/components/ShareDialog';
 import WithSet from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
-import { formatTime, speak, statusOf, STATUS_LABEL } from '@/lib/study';
-import { langName, type StudySet } from '@/lib/types';
+import { formatTime, speak, statusOf } from '@/lib/study';
+import type { StudySet } from '@/lib/types';
 
 const MODES = [
-  { slug: 'flashcards', icon: 'cards', color: 'c-indigo', name: 'Карточки' },
-  { slug: 'learn', icon: 'learn', color: 'c-sky', name: 'Заучивание' },
-  { slug: 'write', icon: 'write', color: 'c-violet', name: 'Письмо' },
-  { slug: 'spell', icon: 'ear', color: 'c-pink', name: 'Диктант' },
-  { slug: 'test', icon: 'test', color: 'c-teal', name: 'Тест' },
+  { slug: 'flashcards', icon: 'cards', color: 'c-indigo', name: 'set.mode.flashcards' },
+  { slug: 'learn', icon: 'learn', color: 'c-sky', name: 'set.mode.learn' },
+  { slug: 'write', icon: 'write', color: 'c-violet', name: 'set.mode.write' },
+  { slug: 'spell', icon: 'ear', color: 'c-pink', name: 'set.mode.dictation' },
+  { slug: 'test', icon: 'test', color: 'c-teal', name: 'set.mode.test' },
 ] as const;
 
 const GAMES = [
-  { slug: 'match', icon: 'match', color: 'c-orange', name: 'Подбор' },
-  { slug: 'blitz', icon: 'bolt', color: 'c-sun', name: 'Блиц' },
-  { slug: 'rain', icon: 'rain', color: 'c-sky', name: 'Лавина' },
+  { slug: 'match', icon: 'match', color: 'c-orange', name: 'set.game.match' },
+  { slug: 'blitz', icon: 'bolt', color: 'c-sun', name: 'set.game.blitz' },
+  { slug: 'rain', icon: 'rain', color: 'c-sky', name: 'set.game.avalanche' },
 ] as const;
 
 function SetView({ set }: { set: StudySet }) {
   const router = useRouter();
   const s = useStore();
+  const { t, rich, langName } = useI18n();
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [filter, setFilter] = useState<'all' | 'starred'>('all');
@@ -69,13 +71,13 @@ function SetView({ set }: { set: StudySet }) {
             <span className={`ico ${m.color}`}>
               <Icon name={m.icon} />
             </span>
-            <span>{m.name}</span>
+            <span>{t(m.name)}</span>
           </Link>
         ))}
       </div>
 
       <div className="stack" style={{ gap: 10 }}>
-        <h2 className="sub">Игры</h2>
+        <h2 className="sub">{t('set.games')}</h2>
         <div className="modes">
           {GAMES.map((m) => {
             const record =
@@ -88,8 +90,8 @@ function SetView({ set }: { set: StudySet }) {
                   <Icon name={m.icon} />
                 </span>
                 <span>
-                  {m.name}
-                  {record && <small>Рекорд {record}</small>}
+                  {t(m.name)}
+                  {record && <small>{t('common.record', { value: record })}</small>}
                 </span>
               </Link>
             );
@@ -102,15 +104,15 @@ function SetView({ set }: { set: StudySet }) {
           <button
             className={`flash compact ${flipped ? 'flipped' : ''}`}
             onClick={() => setFlipped((f) => !f)}
-            aria-label="Перевернуть карточку"
+            aria-label={t('set.flip')}
           >
             <div className="flash-in" key={current.id}>
               <div className="face">
-                <small>Слово</small>
+                <small>{t('common.term')}</small>
                 {current.term}
               </div>
               <div className="face back">
-                <small>Перевод</small>
+                <small>{t('common.definition')}</small>
                 {current.image && <img src={current.image} alt="" referrerPolicy="no-referrer" />}
                 {current.def}
               </div>
@@ -120,14 +122,14 @@ function SetView({ set }: { set: StudySet }) {
             <span className="row" style={{ gap: 0 }}>
               <button
                 className="icon-btn"
-                aria-label={`Произнести ${current.term}`}
+                aria-label={t('set.speak', { term: current.term })}
                 onClick={() => speak(current.term, set.termLang)}
               >
                 <Icon name="sound" />
               </button>
               <button
                 className={`icon-btn ${current.starred ? 'on' : ''}`}
-                aria-label={current.starred ? 'Снять отметку' : 'Отметить'}
+                aria-label={current.starred ? t('set.unstar') : t('set.star')}
                 aria-pressed={!!current.starred}
                 onClick={() => actions.toggleStar(set.id, current.id)}
               >
@@ -137,7 +139,7 @@ function SetView({ set }: { set: StudySet }) {
             <span className="pager">
               <button
                 className="icon-btn bordered"
-                aria-label="Предыдущая карточка"
+                aria-label={t('set.prevCard')}
                 disabled={idx === 0}
                 onClick={() => go(-1)}
               >
@@ -146,7 +148,7 @@ function SetView({ set }: { set: StudySet }) {
               {Math.min(idx, total - 1) + 1} / {total}
               <button
                 className="icon-btn bordered"
-                aria-label="Следующая карточка"
+                aria-label={t('set.nextCard')}
                 disabled={idx >= total - 1}
                 onClick={() => go(1)}
               >
@@ -156,8 +158,8 @@ function SetView({ set }: { set: StudySet }) {
             <Link
               href={`/sets/${set.id}/flashcards`}
               className="icon-btn"
-              aria-label="Открыть карточки на весь экран"
-              title="На весь экран"
+              aria-label={t('set.fullscreen.label')}
+              title={t('set.fullscreen.title')}
             >
               <Icon name="expand" />
             </Link>
@@ -170,7 +172,7 @@ function SetView({ set }: { set: StudySet }) {
           {(['mastered', 'learning', 'new'] as const).map((k) => (
             <span key={k}>
               <span className={`dot ${k}`} />
-              {STATUS_LABEL[k]}: <b>{counts[k]}</b>
+              {rich('set.statusCount', { b: (x) => <b>{x}</b> }, { label: t(`common.status.${k}`), count: counts[k] })}
             </span>
           ))}
         </div>
@@ -180,24 +182,24 @@ function SetView({ set }: { set: StudySet }) {
             style={{ background: 'var(--surface)' }}
             value={set.folderId ?? ''}
             onChange={(e) => actions.moveSet(set.id, e.target.value || null)}
-            aria-label="Папка набора"
+            aria-label={t('set.folder')}
           >
-            <option value="">Без папки</option>
+            <option value="">{t('set.noFolder')}</option>
             {s.folders.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name}
               </option>
             ))}
           </select>
-          <Link href={`/sets/${set.id}/edit`} className="icon-btn" aria-label="Изменить набор" title="Изменить">
+          <Link href={`/sets/${set.id}/edit`} className="icon-btn" aria-label={t('set.edit.label')} title={t('set.edit.title')}>
             <Icon name="edit" />
           </Link>
           <button
             className="icon-btn"
-            aria-label="Сделать копию набора"
-            title="Сделать копию"
+            aria-label={t('set.duplicate.label')}
+            title={t('set.duplicate.title')}
             onClick={() => {
-              const id = actions.duplicateSet(set.id);
+              const id = actions.duplicateSet(set.id, (title) => t('set.copyTitle', { title }));
               if (id) router.push(`/sets/${id}`);
             }}
           >
@@ -205,31 +207,31 @@ function SetView({ set }: { set: StudySet }) {
           </button>
           <button
             className="icon-btn"
-            aria-label="Поделиться набором"
-            title="Поделиться ссылкой"
+            aria-label={t('set.share.label')}
+            title={t('set.share.title')}
             onClick={() => setSharing(true)}
           >
             <Icon name="link" />
           </button>
-          <button className="icon-btn" aria-label="Экспорт набора" title="Экспорт" onClick={() => setExporting(true)}>
+          <button className="icon-btn" aria-label={t('set.export.label')} title={t('set.export.title')} onClick={() => setExporting(true)}>
             <Icon name="share" />
           </button>
           <button
             className="icon-btn"
-            aria-label="Сбросить прогресс"
-            title="Сбросить прогресс"
+            aria-label={t('set.reset')}
+            title={t('set.reset')}
             onClick={() => {
-              if (confirm('Сбросить прогресс по этому набору?')) actions.resetProgress(set.id);
+              if (confirm(t('set.resetConfirm'))) actions.resetProgress(set.id);
             }}
           >
             <Icon name="repeat" />
           </button>
           <button
             className="icon-btn danger"
-            aria-label="Удалить набор"
-            title="Удалить"
+            aria-label={t('set.delete.label')}
+            title={t('set.delete.title')}
             onClick={() => {
-              if (confirm(`Удалить набор «${set.title}» вместе с прогрессом? Это нельзя отменить.`)) {
+              if (confirm(t('set.deleteConfirm', { title: set.title }))) {
                 actions.deleteSet(set.id);
                 router.push('/');
               }
@@ -245,50 +247,50 @@ function SetView({ set }: { set: StudySet }) {
       </div>
 
       <div className="row between section">
-        <h2>Слова в наборе ({total})</h2>
+        <h2>{t('set.wordsHeading', { n: total })}</h2>
         <div className="row">
           <button
             className={`chip ${filter === 'all' ? 'active' : ''}`}
             aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
           >
-            Все
+            {t('set.filter.all')}
           </button>
           <button
             className={`chip ${filter === 'starred' ? 'active' : ''}`}
             aria-pressed={filter === 'starred'}
             onClick={() => setFilter('starred')}
           >
-            Отмеченные ({starred})
+            {t('set.filter.starred', { n: starred })}
           </button>
           <select
             className="select"
             style={{ background: 'var(--surface)' }}
             value={sort}
             onChange={(e) => setSort(e.target.value as 'orig' | 'abc')}
-            aria-label="Сортировка"
+            aria-label={t('set.sort.label')}
           >
-            <option value="orig">Как в наборе</option>
-            <option value="abc">По алфавиту</option>
+            <option value="orig">{t('set.sort.orig')}</option>
+            <option value="abc">{t('set.sort.abc')}</option>
           </select>
         </div>
       </div>
 
       {cards.length === 0 && (
-        <p className="muted">Отмеченных слов пока нет. Нажмите на звёздочку у нужного слова.</p>
+        <p className="muted">{t('set.noStarred')}</p>
       )}
 
       {cards.map((c) => (
         <div key={c.id} className="term-row">
           <span className="t">
-            <span className={`dot ${statusOf(s.progress[c.id])}`} title={STATUS_LABEL[statusOf(s.progress[c.id])]} />
+            <span className={`dot ${statusOf(s.progress[c.id])}`} title={t(`common.status.${statusOf(s.progress[c.id])}`)} />
             {c.term}
           </span>
           <span className="d">{c.def}</span>
           <span className="acts row" style={{ gap: 0, flexWrap: 'nowrap' }}>
             <button
               className={`icon-btn ${c.starred ? 'on' : ''}`}
-              aria-label={c.starred ? `Снять отметку: ${c.term}` : `Отметить: ${c.term}`}
+              aria-label={c.starred ? t('set.unstarTerm', { term: c.term }) : t('set.starTerm', { term: c.term })}
               aria-pressed={!!c.starred}
               onClick={() => actions.toggleStar(set.id, c.id)}
             >
@@ -296,7 +298,7 @@ function SetView({ set }: { set: StudySet }) {
             </button>
             <button
               className="icon-btn"
-              aria-label={`Произнести ${c.term}`}
+              aria-label={t('set.speak', { term: c.term })}
               onClick={() => speak(c.term, set.termLang)}
             >
               <Icon name="sound" />
@@ -310,15 +312,14 @@ function SetView({ set }: { set: StudySet }) {
       {exporting && (
         <div className="modal-back" onClick={() => setExporting(false)}>
           <div className="panel modal stack" onClick={(e) => e.stopPropagation()}>
-            <h2>Экспорт набора</h2>
+            <h2>{t('set.export.label')}</h2>
             <p className="muted small">
-              Слово и перевод разделены табуляцией: такой список вставляется в таблицу или обратно в
-              «Импорт списком».
+              {t('set.export.hint')}
             </p>
             <textarea className="textarea" readOnly value={text} />
             <div className="row" style={{ justifyContent: 'flex-end' }}>
               <button className="btn ghost" onClick={() => setExporting(false)}>
-                Закрыть
+                {t('common.close')}
               </button>
               <button
                 className="btn primary"
@@ -328,7 +329,7 @@ function SetView({ set }: { set: StudySet }) {
                   setTimeout(() => setCopied(false), 1500);
                 }}
               >
-                {copied ? 'Скопировано' : 'Скопировать'}
+                {copied ? t('common.copied') : t('common.copy')}
               </button>
             </div>
           </div>

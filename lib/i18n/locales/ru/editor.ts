@@ -1,0 +1,33 @@
+const editor = {
+  'editor.titleEdit': 'Редактирование набора',
+  'editor.titleNew': 'Новый набор',
+  'editor.name': 'Название',
+  'editor.namePlaceholder': 'Например: Английский — погода',
+  'editor.description': 'Описание',
+  'editor.optional': 'Необязательно',
+  'editor.termLang': 'Язык слов',
+  'editor.defLang': 'Язык перевода',
+  'editor.folder': 'Папка',
+  'editor.cards': 'Карточки',
+  'editor.import': 'Импорт списком',
+  'editor.importHint':
+    'Одна пара на строку. Слово и перевод разделите табуляцией, тире, запятой или точкой с запятой — например, скопируйте две колонки из таблицы.',
+  'editor.importPlaceholder': 'cat - кошка\ndog - собака',
+  'editor.pairs': 'Распознано пар: {n}',
+  'editor.add': 'Добавить',
+  'editor.termN': 'Слово {n}',
+  'editor.defN': 'Перевод {n}',
+  'editor.image': 'Картинка',
+  'editor.imageTitle': 'Картинка по ссылке',
+  'editor.imagePlaceholder': 'Ссылка на картинку, https://…',
+  'editor.imageN': 'Ссылка на картинку {n}',
+  'editor.moveUp': 'Выше',
+  'editor.moveDown': 'Ниже',
+  'editor.deleteCard': 'Удалить карточку',
+  'editor.addCard': '+ Добавить карточку',
+  'editor.error.image': 'Ссылка на картинку должна начинаться с https://',
+  'editor.error.title': 'Дайте набору название.',
+  'editor.error.cards': 'Нужно хотя бы две заполненные карточки.',
+};
+
+export default editor;

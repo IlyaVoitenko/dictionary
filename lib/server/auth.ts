@@ -13,6 +13,7 @@ export interface User {
 }
 
 export const json = (data: unknown, status = 200) => Response.json(data, { status });
+/** Ошибка для клиента: `error` — код, текст по нему клиент берёт из своего словаря. */
 export const fail = (status: number, error: string) => json({ error }, status);
 
 export async function hashPassword(password: string): Promise<string> {
@@ -126,13 +127,13 @@ export async function limited(key: string, max: number, windowMs: number): Promi
 export function parseCredentials(body: unknown): { email: string; password: string } | string {
   const b = body as { email?: unknown; password?: unknown } | null;
   if (!b || typeof b.email !== 'string' || typeof b.password !== 'string') {
-    return 'Укажите почту и пароль.';
+    return 'credentials_required';
   }
   const email = b.email.trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return 'Похоже, в адресе почты ошибка.';
+    return 'invalid_email';
   }
-  if (b.password.length < 8) return 'Пароль должен быть не короче 8 символов.';
-  if (b.password.length > 200) return 'Пароль слишком длинный.';
+  if (b.password.length < 8) return 'password_too_short';
+  if (b.password.length > 200) return 'password_too_long';
   return { email, password: b.password };
 }

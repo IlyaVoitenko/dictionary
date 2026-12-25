@@ -3,15 +3,18 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
+import { useI18n } from '@/lib/i18n';
 import { notes } from '@/lib/insights';
 import { actions, useAccount, useStore } from '@/lib/store';
 
 export default function Bell() {
   const s = useStore();
   const acc = useAccount();
+  const i18n = useI18n();
+  const { t } = i18n;
   const [open, setOpen] = useState(false);
 
-  const list = notes(s, acc);
+  const list = notes(s, acc, i18n);
   const unread = list.filter((n) => !s.seen.includes(n.key)).length;
 
   const close = () => {
@@ -31,7 +34,7 @@ export default function Bell() {
     <div className="bell">
       <button
         className="icon-btn"
-        aria-label={unread ? `Уведомления, новых: ${unread}` : 'Уведомления'}
+        aria-label={unread ? t('notes.titleUnread', { n: unread }) : t('notes.title')}
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
       >
@@ -41,9 +44,9 @@ export default function Bell() {
       {open && (
         <>
           <div className="bell-back" onClick={close} />
-          <div className="bell-menu" role="dialog" aria-label="Уведомления">
-            <b>Уведомления</b>
-            {list.length === 0 && <p className="muted small">Пока ничего нового. Здесь появятся напоминания о повторении и достижения.</p>}
+          <div className="bell-menu" role="dialog" aria-label={t('notes.title')}>
+            <b>{t('notes.title')}</b>
+            {list.length === 0 && <p className="muted small">{t('notes.empty')}</p>}
             {list.map((n) => (
               <Link key={n.key} href={n.href} className="note" onClick={close}>
                 {!s.seen.includes(n.key) && <span className="dot mastered" />}

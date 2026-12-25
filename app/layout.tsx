@@ -10,8 +10,8 @@ const font = Onest({
 });
 
 export const metadata: Metadata = {
-  title: 'End Words — учим слова',
-  description: 'Карточки и тренировки для изучения английского и других языков.',
+  title: 'End Words',
+  description: 'Flashcards, quizzes and games for learning words in any language.',
   appleWebApp: { capable: true, title: 'End Words', statusBarStyle: 'black-translucent' },
 };
 
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={font.variable} suppressHydrationWarning>
+    <html lang="en" className={font.variable} suppressHydrationWarning>
       <body>
         <Shell>{children}</Shell>
       </body>

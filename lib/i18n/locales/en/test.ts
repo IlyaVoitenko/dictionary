@@ -1,0 +1,33 @@
+/** Режим «Тест». */
+const test = {
+  'test.title': 'Test',
+  'test.resultTitle': 'Test result',
+  'test.kind.tf': 'True / false',
+  'test.kind.mc': 'Multiple choice',
+  'test.kind.wr': 'Written answer',
+  'test.kind.match': 'Matching',
+  'test.setup.title': 'Set up your test',
+  'test.setup.count': 'Number of questions (up to {max})',
+  'test.setup.kinds': 'Question types',
+  'test.setup.answerWith': 'Answer with',
+  'test.setup.start': 'Start test',
+  'test.true': 'True',
+  'test.false': 'False',
+  'test.falseCorrect': 'False (correct: {answer})',
+  'test.score_one': '{n} of {total} correct',
+  'test.score_other': '{n} of {total} correct',
+  'test.newTest': 'New test',
+  'test.settings': 'Settings',
+  'test.yourAnswer': 'Your answer:',
+  'test.noAnswer': '— no answer',
+  'test.correctIs': 'Correct: {answer}',
+  'test.match.title': 'Match the pairs',
+  'test.match.aria': 'Match for {text}',
+  'test.match.choose': '— choose —',
+  'test.unanswered_one': '{n} unanswered',
+  'test.unanswered_other': '{n} unanswered',
+  'test.allAnswered': 'All questions answered',
+  'test.finish': 'Finish test',
+} as const;
+
+export default test;

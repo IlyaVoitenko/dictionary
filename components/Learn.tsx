@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { actions } from '@/lib/store';
 import { distractors, isCorrect, shuffle, speak } from '@/lib/study';
 import type { Item, Side } from '@/lib/types';
@@ -27,6 +28,7 @@ interface Session {
 const DONE = 2;
 
 export default function Learn({ items, pool = items, writeOnly, spell, backHref }: Props) {
+  const { t, tn, rich } = useI18n();
   const typed = writeOnly || spell;
   const start = typed ? 1 : 0;
   const fresh = (): Session => ({
@@ -62,8 +64,8 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
   if (!item) {
     return (
       <div className="panel center stack" style={{ padding: 40 }}>
-        <h1>Готово!</h1>
-        <p className="muted">Все слова пройдены: {items.length}. Они вернутся в «Повторение», когда придёт время.</p>
+        <h1>{t('study.done.title')}</h1>
+        <p className="muted">{tn('study.done.text', items.length)}</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button
             className="btn"
@@ -72,10 +74,10 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
               setFb(null);
             }}
           >
-            Ещё раз
+            {t('study.again')}
           </button>
           <Link href={backHref} className="btn primary">
-            Завершить
+            {t('study.finish')}
           </Link>
         </div>
       </div>
@@ -115,7 +117,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
 
       {writeOnly && !spell && (
         <div className="row" style={{ marginBottom: 14 }}>
-          <span className="muted small">Отвечать:</span>
+          <span className="muted small">{t('study.answerWith')}</span>
           {(['term', 'def'] as const).map((v) => (
             <button
               key={v}
@@ -123,7 +125,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
               disabled={!!fb}
               onClick={() => setAnswerWith(v)}
             >
-              {v === 'term' ? 'словом' : 'переводом'}
+              {t(v === 'term' ? 'study.answerWith.term' : 'study.answerWith.def')}
             </button>
           ))}
         </div>
@@ -132,12 +134,12 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
       <div className="question">
         <div className="row between">
           <span className="q-label">
-            {spell ? 'Напишите слово, которое слышите' : options ? 'Выберите перевод' : 'Введите ответ'}
+            {t(spell ? 'study.prompt.spell' : options ? 'study.prompt.choose' : 'study.prompt.type')}
           </span>
           {!spell && (
             <button
               className="icon-btn"
-              aria-label="Произнести"
+              aria-label={t('common.speak')}
               onClick={() => speak(item[promptSide], promptLang)}
             >
               <Icon name="sound" />
@@ -148,10 +150,10 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
           <div className="q-text">
             <button type="button" className="btn lg" onClick={() => speak(item.term, item.termLang)}>
               <Icon name="sound" />
-              Прослушать ещё раз
+              {t('study.listenAgain')}
             </button>
             <span className="muted small" style={{ display: 'block', marginTop: 12 }}>
-              Перевод: {item.def}
+              {t('study.translationHint', { text: item.def })}
             </span>
           </div>
         ) : (
@@ -191,16 +193,16 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
               value={input}
               readOnly={!!fb}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ваш ответ"
-              aria-label="Ваш ответ"
+              placeholder={t('study.yourAnswer')}
+              aria-label={t('study.yourAnswer')}
             />
             {!fb && (
               <>
                 <button type="submit" className="btn primary" disabled={!input.trim()}>
-                  Проверить
+                  {t('study.check')}
                 </button>
                 <button type="button" className="btn ghost" onClick={() => submit('')}>
-                  Не знаю
+                  {t('study.dontKnow')}
                 </button>
               </>
             )}
@@ -209,11 +211,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
 
         {fb && (
           <div className={`feedback ${fb.ok ? 'ok' : 'bad'}`} role="status">
-            {fb.ok ? 'Верно!' : (
-              <>
-                Правильный ответ: <b>{answer}</b>
-              </>
-            )}
+            {fb.ok ? t('study.correct') : rich('study.correctAnswer', { b: (x) => <b>{x}</b> }, { answer })}
           </div>
         )}
 
@@ -227,18 +225,18 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
                   next(true);
                 }}
               >
-                Я ответил верно
+                {t('study.iWasRight')}
               </button>
             )}
             <button className="btn primary" autoFocus onClick={() => next(fb.ok)}>
-              Продолжить
+              {t('common.continue')}
             </button>
           </div>
         )}
       </div>
 
       <p className="muted small center" style={{ marginTop: 14 }}>
-        Осталось: {ses.queue.length}
+        {tn('study.left', ses.queue.length)}
       </p>
     </>
   );

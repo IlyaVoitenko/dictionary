@@ -280,7 +280,8 @@ async function post(url: string, body: unknown) {
   return { ok: res.ok, data };
 }
 
-const OFFLINE = 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';
+/** Ошибки возвращаются кодами; текст по коду даёт tErr из lib/i18n. */
+const OFFLINE = 'offline';
 
 /** Содержание набора, которое открывается по ссылке. */
 export interface SharedSet {
@@ -297,7 +298,7 @@ async function shareCall(url: string, init?: RequestInit): Promise<ShareResult> 
   try {
     const res = await fetch(url, init);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { id: null, error: data.error ?? 'Не получилось. Попробуйте ещё раз.' };
+    if (!res.ok) return { id: null, error: data.error ?? 'generic' };
     return { id: typeof data.id === 'string' ? data.id : null };
   } catch {
     return { id: null, error: OFFLINE };
@@ -318,7 +319,7 @@ export const share = {
     try {
       const res = await fetch(`/api/share/${encodeURIComponent(id)}`);
       const data = await res.json().catch(() => ({}));
-      return res.ok && data.set ? { set: data.set } : { error: data.error ?? 'Не получилось открыть ссылку.' };
+      return res.ok && data.set ? { set: data.set } : { error: data.error ?? 'generic' };
     } catch {
       return { error: OFFLINE };
     }
@@ -330,7 +331,7 @@ export const auth = {
   async submit(mode: 'login' | 'register', email: string, password: string): Promise<string | null> {
     try {
       const { ok, data } = await post(`/api/auth/${mode}`, { email, password });
-      if (!ok) return data.error ?? 'Не получилось. Попробуйте ещё раз.';
+      if (!ok) return data.error ?? 'generic';
       adopt(data.user);
       setAccount({ user: data.user, checked: true });
       await sync();
@@ -362,7 +363,7 @@ export const auth = {
   async remove(password: string): Promise<string | null> {
     try {
       const { ok, data } = await post('/api/auth/delete', { password });
-      if (!ok) return data.error ?? 'Не получилось удалить аккаунт.';
+      if (!ok) return data.error ?? 'generic';
       clearTimeout(timer);
       state = { ...state, owner: null };
       persist();
@@ -377,7 +378,7 @@ export const auth = {
   async changePassword(current: string, next: string): Promise<string | null> {
     try {
       const { ok, data } = await post('/api/auth/password', { current, next });
-      return ok ? null : (data.error ?? 'Не получилось сменить пароль.');
+      return ok ? null : (data.error ?? 'generic');
     } catch {
       return OFFLINE;
     }
@@ -428,14 +429,14 @@ export const actions = {
       };
     });
   },
-  duplicateSet(id: string): string | null {
+  duplicateSet(id: string, copyTitle: (title: string) => string): string | null {
     const src = state.sets.find((x) => x.id === id);
     if (!src) return null;
     const now = Date.now();
     const copy: StudySet = {
       ...src,
       id: uid(),
-      title: `${src.title} (копия)`,
+      title: copyTitle(src.title),
       source: undefined,
       cards: src.cards.map((c) => ({ ...c, id: uid() })),
       createdAt: now,

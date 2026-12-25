@@ -60,12 +60,6 @@ export function statusOf(p?: CardProgress): Status {
   return p.box >= 4 ? 'mastered' : 'learning';
 }
 
-export const STATUS_LABEL: Record<Status, string> = {
-  new: 'Новые',
-  learning: 'Изучаю',
-  mastered: 'Выучено',
-};
-
 export function speak(text: string, lang: string) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/\([^)]*\)/g, ''));
@@ -76,7 +70,7 @@ export function speak(text: string, lang: string) {
 }
 
 export function formatTime(ms: number): string {
-  return (ms / 1000).toFixed(1) + ' с';
+  return (ms / 1000).toFixed(1) + ' s';
 }
 
 /** Разбор вставленного списка: «слово — перевод» построчно. */

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import WithSet, { StudyHead } from '@/components/WithSet';
+import { useI18n } from '@/lib/i18n';
 import { actions } from '@/lib/store';
 import { distractors, isCorrect, shuffle, toItems } from '@/lib/study';
 import type { Item, Side, StudySet } from '@/lib/types';
@@ -15,12 +16,12 @@ type Question =
   | { kind: 'wr'; item: Item }
   | { kind: 'match'; items: Item[]; options: string[] };
 
-const KIND_LABEL: Record<Kind, string> = {
-  tf: 'Верно / неверно',
-  mc: 'Выбор ответа',
-  wr: 'Письменный ответ',
-  match: 'Соответствие',
-};
+const KIND_LABEL = {
+  tf: 'test.kind.tf',
+  mc: 'test.kind.mc',
+  wr: 'test.kind.wr',
+  match: 'test.kind.match',
+} as const satisfies Record<Kind, string>;
 
 interface Row {
   prompt: string;
@@ -63,6 +64,7 @@ function build(items: Item[], count: number, kinds: Kind[], side: Side): Questio
 }
 
 function Test({ set }: { set: StudySet }) {
+  const { t, tn } = useI18n();
   const items = toItems(set);
   const [count, setCount] = useState(Math.min(20, items.length));
   const [kinds, setKinds] = useState<Kind[]>(['tf', 'mc', 'wr']);
@@ -102,8 +104,8 @@ function Test({ set }: { set: StudySet }) {
       if (q.kind === 'tf') {
         ok = given !== '' && (given === 'true') === q.truth;
         prompt = `${q.item[promptSide]} = ${q.shown}?`;
-        correct = q.truth ? 'Верно' : `Неверно (правильно: ${q.item[side]})`;
-        shownGiven = given === 'true' ? 'Верно' : given === 'false' ? 'Неверно' : '';
+        correct = q.truth ? t('test.true') : t('test.falseCorrect', { answer: q.item[side] });
+        shownGiven = given === 'true' ? t('test.true') : given === 'false' ? t('test.false') : '';
       } else if (q.kind === 'mc') {
         ok = given === correct;
       } else {
@@ -120,11 +122,11 @@ function Test({ set }: { set: StudySet }) {
   if (!questions) {
     return (
       <div className="container narrow">
-        <StudyHead set={set} mode="Тест" />
+        <StudyHead set={set} mode={t('test.title')} />
         <div className="panel stack">
-          <h2>Настройте тест</h2>
+          <h2>{t('test.setup.title')}</h2>
           <label className="field">
-            Количество вопросов (до {items.length})
+            {t('test.setup.count', { max: items.length })}
             <input
               className="input"
               type="number"
@@ -137,7 +139,7 @@ function Test({ set }: { set: StudySet }) {
             />
           </label>
           <div className="stack" style={{ gap: 8 }}>
-            <span className="q-label">Типы вопросов</span>
+            <span className="q-label">{t('test.setup.kinds')}</span>
             <div className="row">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
                 <button
@@ -148,24 +150,24 @@ function Test({ set }: { set: StudySet }) {
                     setKinds((ks) => (ks.includes(k) ? ks.filter((x) => x !== k) : [...ks, k]))
                   }
                 >
-                  {KIND_LABEL[k]}
+                  {t(KIND_LABEL[k])}
                 </button>
               ))}
             </div>
           </div>
           <div className="stack" style={{ gap: 8 }}>
-            <span className="q-label">Отвечать</span>
+            <span className="q-label">{t('test.setup.answerWith')}</span>
             <div className="row">
               <button className={`chip ${side === 'def' ? 'active' : ''}`} onClick={() => setSide('def')}>
-                переводом
+                {t('study.answerWith.def')}
               </button>
               <button className={`chip ${side === 'term' ? 'active' : ''}`} onClick={() => setSide('term')}>
-                словом
+                {t('study.answerWith.term')}
               </button>
             </div>
           </div>
           <button className="btn primary lg" disabled={kinds.length === 0} onClick={startTest}>
-            Начать тест
+            {t('test.setup.start')}
           </button>
         </div>
       </div>
@@ -178,23 +180,21 @@ function Test({ set }: { set: StudySet }) {
     const pct = Math.round((right / rows.length) * 100);
     return (
       <div className="container narrow stack">
-        <StudyHead set={set} mode="Результат теста" />
+        <StudyHead set={set} mode={t('test.resultTitle')} />
         <div className="panel center stack" style={{ padding: 32 }}>
           <div className="score" style={{ color: pct >= 80 ? 'var(--ok)' : pct >= 50 ? 'var(--gold)' : 'var(--bad)' }}>
             {pct}%
           </div>
-          <p className="muted">
-            Верно {right} из {rows.length}
-          </p>
+          <p className="muted">{tn('test.score', right, { total: rows.length })}</p>
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn" onClick={startTest}>
-              Новый тест
+              {t('test.newTest')}
             </button>
             <button className="btn" onClick={() => setQuestions(null)}>
-              Настройки
+              {t('test.settings')}
             </button>
             <Link href={`/sets/${set.id}`} className="btn primary">
-              К набору
+              {t('common.toSet')}
             </Link>
           </div>
         </div>
@@ -202,10 +202,10 @@ function Test({ set }: { set: StudySet }) {
           <div key={i} className={`review-row ${r.ok ? '' : 'bad'}`}>
             <b>{r.prompt}</b>
             <div className="small">
-              Ваш ответ:{' '}
-              <span style={{ color: r.ok ? 'var(--ok)' : 'var(--bad)' }}>{r.given || '— нет ответа'}</span>
+              {t('test.yourAnswer')}{' '}
+              <span style={{ color: r.ok ? 'var(--ok)' : 'var(--bad)' }}>{r.given || t('test.noAnswer')}</span>
             </div>
-            {!r.ok && <div className="small">Правильно: {r.correct}</div>}
+            {!r.ok && <div className="small">{t('test.correctIs', { answer: r.correct })}</div>}
           </div>
         ))}
       </div>
@@ -221,7 +221,7 @@ function Test({ set }: { set: StudySet }) {
     <div className="container narrow stack">
       <StudyHead
         set={set}
-        mode="Тест"
+        mode={t('test.title')}
         right={
           <span className="muted small">
             {answered} / {totalParts}
@@ -232,7 +232,7 @@ function Test({ set }: { set: StudySet }) {
         if (q.kind === 'match') {
           return (
             <div key={qi} className="question stack">
-              <span className="q-label">Подберите соответствия</span>
+              <span className="q-label">{t('test.match.title')}</span>
               {q.items.map((item) => {
                 num++;
                 return (
@@ -244,9 +244,9 @@ function Test({ set }: { set: StudySet }) {
                       className="select"
                       value={ans[`${qi}:${item.id}`] ?? ''}
                       onChange={(e) => put(`${qi}:${item.id}`, e.target.value)}
-                      aria-label={`Соответствие для ${item[promptSide]}`}
+                      aria-label={t('test.match.aria', { text: item[promptSide] })}
                     >
-                      <option value="">— выберите —</option>
+                      <option value="">{t('test.match.choose')}</option>
                       {q.options.map((o) => (
                         <option key={o} value={o}>
                           {o}
@@ -263,7 +263,7 @@ function Test({ set }: { set: StudySet }) {
         return (
           <div key={qi} className="question">
             <span className="q-label">
-              {num}. {KIND_LABEL[q.kind]}
+              {num}. {t(KIND_LABEL[q.kind])}
             </span>
             <div className="q-text">
               {q.item[promptSide]}
@@ -278,7 +278,7 @@ function Test({ set }: { set: StudySet }) {
                     aria-pressed={ans[qi] === v}
                     onClick={() => put(String(qi), v)}
                   >
-                    {v === 'true' ? 'Верно' : 'Неверно'}
+                    {t(v === 'true' ? 'test.true' : 'test.false')}
                   </button>
                 ))}
               </div>
@@ -303,8 +303,8 @@ function Test({ set }: { set: StudySet }) {
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="Ваш ответ"
-                aria-label="Ваш ответ"
+                placeholder={t('study.yourAnswer')}
+                aria-label={t('study.yourAnswer')}
                 value={ans[qi] ?? ''}
                 onChange={(e) => put(String(qi), e.target.value)}
               />
@@ -314,10 +314,10 @@ function Test({ set }: { set: StudySet }) {
       })}
       <div className="sticky-bar row between">
         <span className="muted small">
-          {answered < totalParts ? `Без ответа: ${totalParts - answered}` : 'Все ответы даны'}
+          {answered < totalParts ? tn('test.unanswered', totalParts - answered) : t('test.allAnswered')}
         </span>
         <button className="btn primary lg" onClick={finish}>
-          Завершить тест
+          {t('test.finish')}
         </button>
       </div>
     </div>

@@ -3,15 +3,16 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { words } from '@/lib/insights';
+import { useI18n } from '@/lib/i18n';
 import { actions, share, useStore, type SharedSet } from '@/lib/store';
-import { langName } from '@/lib/types';
 
 export default function SharedPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { loaded } = useStore();
+  const { t, tn, tErr, langName } = useI18n();
   const [set, setSet] = useState<SharedSet | null>(null);
+  // Код ошибки; текст подставляется при выводе.
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function SharedPage() {
     share.open(id).then((r) => {
       if (!alive) return;
       if (r.set) setSet(r.set);
-      else setError(r.error ?? 'Не получилось открыть ссылку.');
+      else setError(r.error ?? 'generic');
     });
     return () => {
       alive = false;
@@ -29,17 +30,17 @@ export default function SharedPage() {
   if (error) {
     return (
       <div className="container narrow center stack" style={{ paddingTop: 60 }}>
-        <h1>Набор не открылся</h1>
-        <p className="muted">{error}</p>
+        <h1>{t('share.page.failed')}</h1>
+        <p className="muted">{tErr(error)}</p>
         <div>
           <Link href="/" className="btn primary">
-            На главную
+            {t('common.toHome')}
           </Link>
         </div>
       </div>
     );
   }
-  if (!set) return <div className="loading">Загрузка…</div>;
+  if (!set) return <div className="loading">{t('common.loading')}</div>;
 
   return (
     <div className="container stack" style={{ maxWidth: 880 }}>
@@ -48,7 +49,11 @@ export default function SharedPage() {
           <h1>{set.title}</h1>
           <p className="muted small" style={{ marginTop: 6 }}>
             {set.description && <>{set.description} </>}
-            {langName(set.termLang)} → {langName(set.defLang)}, {words(set.cards.length)}
+            {t('share.page.meta', {
+              from: langName(set.termLang),
+              to: langName(set.defLang),
+              words: tn('common.words', set.cards.length),
+            })}
           </p>
         </div>
         <button
@@ -56,12 +61,11 @@ export default function SharedPage() {
           disabled={!loaded}
           onClick={() => router.push(`/sets/${actions.addSharedSet(set)}`)}
         >
-          Добавить в мои наборы
+          {t('share.page.add')}
         </button>
       </div>
       <p className="muted small">
-        Этим набором с вами поделились по ссылке. После добавления у вас будет своя копия: её можно
-        учить и менять, на исходный набор это не повлияет.
+        {t('share.page.note')}
       </p>
       {set.cards.map((c, i) => (
         <div key={i} className="term-row">
