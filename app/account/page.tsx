@@ -1,6 +1,7 @@
 'use client';
 
 import LangSelect from '@/components/LangSelect';
+import ReminderSetting from '@/components/ReminderSetting';
 import { useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { auth, useAccount, useStore } from '@/lib/store';
@@ -257,6 +258,7 @@ export default function AccountPage() {
         </label>
         <LangSelect id="ui-lang" />
       </div>
+      <ReminderSetting />
       {!acc.checked ? <div className="loading">{t('common.loading')}</div> : acc.user ? <Profile /> : <SignIn signup={acc.signup} />}
     </div>
   );

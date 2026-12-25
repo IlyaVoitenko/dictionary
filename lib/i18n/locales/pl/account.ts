@@ -1,4 +1,10 @@
 const account = {
+  'account.reminder.title': 'Codzienne przypomnienie',
+  'account.reminder.hint': 'Powiadomienie na tym telefonie o wybranej godzinie.',
+  'account.reminder.time': 'Godzina',
+  'account.reminder.denied': 'Powiadomienia End Words są wyłączone w ustawieniach telefonu. Włącz je tam i spróbuj ponownie.',
+  'account.reminder.bodyDue': 'Słowa do powtórki: {n}',
+  'account.reminder.body': 'Czas powtórzyć słowa',
   'account.title': 'Konto',
   'account.tab.login': 'Logowanie',
   'account.tab.register': 'Rejestracja',

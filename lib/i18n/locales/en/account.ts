@@ -1,5 +1,11 @@
 /** Страница аккаунта: вход, синхронизация, пароль, удаление. */
 const account = {
+  'account.reminder.title': 'Daily reminder',
+  'account.reminder.hint': 'A notification on this phone at the chosen time.',
+  'account.reminder.time': 'Time',
+  'account.reminder.denied': 'Notifications for End Words are turned off in the phone’s settings. Turn them on there and try again.',
+  'account.reminder.bodyDue': 'Words to review: {n}',
+  'account.reminder.body': 'Time to practise your words',
   'account.title': 'Account',
   'account.tab.login': 'Sign in',
   'account.tab.register': 'Sign up',

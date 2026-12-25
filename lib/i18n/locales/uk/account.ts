@@ -1,4 +1,10 @@
 const account = {
+  'account.reminder.title': 'Щоденне нагадування',
+  'account.reminder.hint': 'Сповіщення на цьому телефоні у вибраний час.',
+  'account.reminder.time': 'Час',
+  'account.reminder.denied': 'Сповіщення для End Words вимкнено в налаштуваннях телефона. Увімкніть їх там і спробуйте ще раз.',
+  'account.reminder.bodyDue': 'Слів до повторення: {n}',
+  'account.reminder.body': 'Час повторити слова',
   'account.title': 'Обліковий запис',
   'account.tab.login': 'Вхід',
   'account.tab.register': 'Реєстрація',

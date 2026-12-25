@@ -1,4 +1,10 @@
 const account = {
+  'account.reminder.title': 'Recordatorio diario',
+  'account.reminder.hint': 'Una notificación en este teléfono a la hora elegida.',
+  'account.reminder.time': 'Hora',
+  'account.reminder.denied': 'Las notificaciones de End Words están desactivadas en los ajustes del teléfono. Actívalas allí e inténtalo de nuevo.',
+  'account.reminder.bodyDue': 'Palabras para repasar: {n}',
+  'account.reminder.body': 'Hora de repasar tus palabras',
   'account.title': 'Cuenta',
   'account.tab.login': 'Iniciar sesión',
   'account.tab.register': 'Registrarse',

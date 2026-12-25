@@ -7,6 +7,7 @@ import Bell from '@/components/Bell';
 import Icon from '@/components/Icon';
 import LangSelect from '@/components/LangSelect';
 import Logo from '@/components/Logo';
+import { ReminderSync } from '@/components/ReminderSetting';
 import { useI18n } from '@/lib/i18n';
 import { actions, useAccount, useStore } from '@/lib/store';
 import { setUi, useUi } from '@/lib/ui';
@@ -62,6 +63,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={`app ${menu ? 'menu-open' : ''}`}>
       <div className="side-back" onClick={() => setMenu(false)} />
+      <ReminderSync />
       {/* Любое нажатие внутри меню — это переход, поэтому оно закрывается. */}
       <aside className="side" onClick={() => setMenu(false)}>
         <div className="side-head">
