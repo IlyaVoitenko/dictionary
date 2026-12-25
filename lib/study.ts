@@ -127,6 +127,79 @@ export function parseImportDetailed(text: string): { pairs: [string, string][]; 
   return { pairs, skipped };
 }
 
+export interface ImportTable {
+  rows: string[][];
+  cols: number;
+  /** Похоже, что первая строка — заголовки колонок. */
+  header: boolean;
+}
+
+function csvRows(text: string, delim: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cur = '';
+  let inside = false;
+  const endRow = () => {
+    row.push(cur.trim());
+    cur = '';
+    if (row.some((c) => c)) rows.push(row);
+    row = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inside) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') inside = false;
+      else cur += ch;
+    } else if (ch === '"' && !cur.trim()) inside = true;
+    else if (ch === delim) {
+      row.push(cur.trim());
+      cur = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      endRow();
+    } else cur += ch;
+  }
+  endRow();
+  return rows;
+}
+
+const looksLikeData = (c: string) => /^\d[\d.,:/\- ]*$/.test(c);
+
+/**
+ * Таблица из трёх и более колонок (выгрузка из Excel или Google Таблиц): из неё
+ * нужно выбрать колонки со словом и переводом. Обычный список в две колонки — null.
+ */
+export function parseTable(text: string): ImportTable | null {
+  const clean = text.replace(/^\uFEFF/, '');
+  // Список «слово — перевод» с запятыми внутри фраз — не таблица.
+  const lines = clean.split(/\r?\n|\r/).filter((l) => l.trim());
+  const dashed = lines.filter((l) => /\s[—–-]\s/.test(l)).length;
+  if (dashed > lines.length / 2) return null;
+  let best: string[][] | null = null;
+  let bestCols = 0;
+  for (const delim of ['\t', ';', ',']) {
+    const rows = csvRows(clean, delim);
+    if (rows.length < 2) continue;
+    const counts = new Map<number, number>();
+    for (const r of rows) counts.set(r.length, (counts.get(r.length) ?? 0) + 1);
+    const [cols, n] = [...counts].sort((a, b) => b[1] - a[1])[0];
+    // Почти все строки одной ширины — значит, это действительно таблица.
+    if (cols >= 3 && n / rows.length >= 0.9 && cols > bestCols) {
+      best = rows;
+      bestCols = cols;
+    }
+  }
+  if (!best) return null;
+  // Заголовок: в первой строке нет чисел и дат там, где ниже они есть.
+  const [first, second] = best;
+  const header =
+    !first.some(looksLikeData) && second.some((c, i) => looksLikeData(c) && !!first[i]);
+  return { rows: best, cols: bestCols, header };
+}
+
 export function parseImport(text: string): [string, string][] {
   return parseImportDetailed(text).pairs;
 }

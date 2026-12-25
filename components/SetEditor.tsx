@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
-import { parseImportDetailed } from '@/lib/study';
+import { parseImportDetailed, parseTable } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
 
 const blank = (): Card => ({ id: uid(), term: '', def: '' });
@@ -53,7 +53,26 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       return next;
     });
 
-  const { pairs: parsed, skipped } = parseImportDetailed(raw);
+  // Таблица с лишними колонками (даты, пометки): берём только слово и перевод.
+  const table = useMemo(() => parseTable(raw), [raw]);
+  const [termCol, setTermCol] = useState(0);
+  const [defCol, setDefCol] = useState(1);
+  const [headerChoice, setHeaderChoice] = useState<boolean | null>(null);
+  const hasHeader = headerChoice ?? table?.header ?? false;
+  const { pairs: parsed, skipped } = useMemo(() => {
+    if (!table) return parseImportDetailed(raw);
+    const pairs: [string, string][] = [];
+    let skipped = 0;
+    for (const row of table.rows.slice(hasHeader ? 1 : 0)) {
+      const term = row[termCol] ?? '';
+      const def = row[defCol] ?? '';
+      if (term && def) pairs.push([term, def]);
+      else skipped++;
+    }
+    return { pairs, skipped };
+  }, [raw, table, termCol, defCol, hasHeader]);
+  const colName = (i: number) =>
+    (hasHeader && table?.rows[0][i]) || t('editor.colN', { n: i + 1 });
   const [fileName, setFileName] = useState('');
   const [fileError, setFileError] = useState<Key | ''>('');
   const [over, setOver] = useState(false);
@@ -90,6 +109,9 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     setImporting(false);
     setFileName('');
     setFileError('');
+    setTermCol(0);
+    setDefCol(1);
+    setHeaderChoice(null);
   };
 
   const doImport = () => {
@@ -324,6 +346,52 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
               onChange={(e) => setRaw(e.target.value)}
               placeholder={t('editor.importPlaceholder')}
             />
+            {table && (
+              <div className="stack" style={{ gap: 10 }}>
+                <p className="small">{t('editor.table')}</p>
+                <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+                  {(
+                    [
+                      ['editor.termCol', termCol, setTermCol],
+                      ['editor.defCol', defCol, setDefCol],
+                    ] as const
+                  ).map(([label, value, set]) => (
+                    <label key={label} className="field" style={{ flex: 1, minWidth: 150 }}>
+                      {t(label)}
+                      <select
+                        className="select"
+                        style={{ width: '100%' }}
+                        value={value}
+                        onChange={(e) => set(Number(e.target.value))}
+                      >
+                        {Array.from({ length: table.cols }, (_, i) => (
+                          <option key={i} value={i}>
+                            {colName(i)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                <label className="row small" style={{ gap: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={hasHeader}
+                    onChange={(e) => setHeaderChoice(e.target.checked)}
+                  />
+                  {t('editor.headerRow')}
+                </label>
+                {parsed.length > 0 && (
+                  <p className="muted small">
+                    {parsed
+                      .slice(0, 3)
+                      .map(([a, b]) => `${a} — ${b}`)
+                      .join(' · ')}
+                    …
+                  </p>
+                )}
+              </div>
+            )}
             <div className="row between">
               <span className="muted small">
                 {t('editor.pairs', { n: parsed.length })}
