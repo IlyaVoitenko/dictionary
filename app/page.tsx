@@ -189,7 +189,7 @@ export default function Home() {
                   : t('home.empty.all')}
             </p>
             <div className="row" style={{ justifyContent: 'center' }}>
-              <Link href="/sets/new" className="btn primary">
+              <Link href={folder ? `/sets/new?folder=${folder}` : '/sets/new'} className="btn primary">
                 {t('common.createSet')}
               </Link>
               <Link href="/catalog" className="btn">

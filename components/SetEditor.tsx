@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
@@ -19,6 +19,17 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
   const [termLang, setTermLang] = useState(initial?.termLang ?? 'en');
   const [defLang, setDefLang] = useState(initial?.defLang ?? 'ru');
   const [folderId, setFolderId] = useState<string | null>(initial?.folderId ?? null);
+  // Новый набор, открытый из папки (?folder=…), сразу попадает в неё.
+  const wanted = useRef<string | null>(null);
+  useEffect(() => {
+    if (initial) return;
+    wanted.current ??= new URLSearchParams(window.location.search).get('folder');
+    const id = wanted.current;
+    if (id && folders.some((f) => f.id === id)) {
+      setFolderId(id);
+      wanted.current = '';
+    }
+  }, [initial, folders]);
   const [cards, setCards] = useState<Card[]>(
     initial?.cards.length ? initial.cards : [blank(), blank(), blank()],
   );

@@ -140,7 +140,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               }}
             />
           </div>
-          <Link href="/sets/new" className="round-btn" aria-label={t('common.createSet')} title={t('common.createSet')}>
+          <Link
+            // Из открытой папки новый набор создаётся сразу в ней.
+            href={path === '/' && ui.folder ? `/sets/new?folder=${ui.folder}` : '/sets/new'}
+            className="round-btn" aria-label={t('common.createSet')} title={t('common.createSet')}>
             <Icon name="plus" />
           </Link>
           <Bell />
