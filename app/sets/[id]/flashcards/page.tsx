@@ -163,6 +163,7 @@ function Flashcards({ set }: { set: StudySet }) {
                 <small>{t(back === 'term' ? 'common.term' : 'common.definition')}</small>
                 {card.image && <img src={card.image} alt="" referrerPolicy="no-referrer" />}
                 {card[back]}
+                {card.example && <span className="flash-note">{card.example}</span>}
               </div>
             </div>
           </button>

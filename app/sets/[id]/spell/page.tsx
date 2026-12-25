@@ -1,9 +1,8 @@
 'use client';
 
-import Learn from '@/components/Learn';
+import Portion from '@/components/Portion';
 import WithSet, { StudyHead } from '@/components/WithSet';
 import { useI18n } from '@/lib/i18n';
-import { toItems } from '@/lib/study';
 
 export default function SpellPage() {
   const { t } = useI18n();
@@ -18,7 +17,7 @@ export default function SpellPage() {
               <p className="muted">{t('study.noSpeech.text')}</p>
             </div>
           ) : (
-            <Learn key={set.id} items={toItems(set)} spell backHref={`/sets/${set.id}`} />
+            <Portion key={set.id} set={set} spell />
           )}
         </div>
       )}

@@ -1,4 +1,5 @@
 const review = {
+  'review.hard': 'Palabras difíciles ({n})',
   'review.title': 'Repaso',
   'review.close': 'Cerrar y volver al inicio',
   'review.due': 'Pendientes de repaso: {n}',

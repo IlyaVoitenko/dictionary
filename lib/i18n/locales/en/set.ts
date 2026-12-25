@@ -1,5 +1,6 @@
 /** Страница набора. */
 const set = {
+  'set.filter.hard': 'Hard ({n})',
   'set.mode.flashcards': 'Flashcards',
   'set.mode.learn': 'Learn',
   'set.mode.write': 'Write',

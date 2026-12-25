@@ -1874,3 +1874,27 @@ h2.sub {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ---------- пример к слову ---------- */
+
+.term-row .note,
+.fb-note,
+.flash-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.fb-note {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.flash-note {
+  max-width: 560px;
+  font-size: 1rem;
+  margin-top: 14px;
+}

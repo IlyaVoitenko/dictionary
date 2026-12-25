@@ -8,7 +8,7 @@ import ShareDialog from '@/components/ShareDialog';
 import WithSet from '@/components/WithSet';
 import { useI18n } from '@/lib/i18n';
 import { actions, useStore } from '@/lib/store';
-import { formatTime, speak, statusOf } from '@/lib/study';
+import { formatTime, isHard, speak, statusOf } from '@/lib/study';
 import type { StudySet } from '@/lib/types';
 
 const MODES = [
@@ -31,7 +31,7 @@ function SetView({ set }: { set: StudySet }) {
   const { t, rich, langName } = useI18n();
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'starred'>('all');
+  const [filter, setFilter] = useState<'all' | 'starred' | 'hard'>('all');
   const [sort, setSort] = useState<'orig' | 'abc'>('orig');
   const [exporting, setExporting] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -43,7 +43,8 @@ function SetView({ set }: { set: StudySet }) {
   set.cards.forEach((c) => counts[statusOf(s.progress[c.id])]++);
   const starred = set.cards.filter((c) => c.starred).length;
 
-  let cards = filter === 'starred' ? set.cards.filter((c) => c.starred) : set.cards;
+  const hard = set.cards.filter((c) => isHard(s.progress[c.id]));
+  let cards = filter === 'starred' ? set.cards.filter((c) => c.starred) : filter === 'hard' ? hard : set.cards;
   if (sort === 'abc') cards = [...cards].sort((a, b) => a.term.localeCompare(b.term));
 
   const text = set.cards.map((c) => `${c.term}\t${c.def}`).join('\n');
@@ -271,6 +272,15 @@ function SetView({ set }: { set: StudySet }) {
           >
             {t('set.filter.starred', { n: starred })}
           </button>
+          {(hard.length > 0 || filter === 'hard') && (
+            <button
+              className={`chip ${filter === 'hard' ? 'active' : ''}`}
+              aria-pressed={filter === 'hard'}
+              onClick={() => setFilter('hard')}
+            >
+              {t('set.filter.hard', { n: hard.length })}
+            </button>
+          )}
           <select
             className="select"
             style={{ backgroundColor: 'var(--surface)' }}
@@ -294,7 +304,10 @@ function SetView({ set }: { set: StudySet }) {
             <span className={`dot ${statusOf(s.progress[c.id])}`} title={t(`common.status.${statusOf(s.progress[c.id])}`)} />
             {c.term}
           </span>
-          <span className="d">{c.def}</span>
+          <span className="d">
+            {c.def}
+            {c.example && <span className="note">{c.example}</span>}
+          </span>
           <span className="acts row" style={{ gap: 0, flexWrap: 'nowrap' }}>
             <button
               className={`icon-btn ${c.starred ? 'on' : ''}`}

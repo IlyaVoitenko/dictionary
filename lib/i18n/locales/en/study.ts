@@ -1,5 +1,15 @@
 /** Режимы с вопросами: заучивание, письмо, диктант. */
 const study = {
+  'study.portion.title': 'Today’s session',
+  'study.portion.doneTitle': 'Today’s portion is done',
+  'study.portion.plan': 'To review: {due}. New words: {fresh}. Not started yet: {left}.',
+  'study.portion.doneText': 'Nothing to review right now. Words not started yet: {left} — they’ll come tomorrow.',
+  'study.portion.allSeen': 'You’ve started every word in this set. Nothing to review right now.',
+  'study.portion.daily': 'New words per day',
+  'study.portion.started': 'started today: {n}',
+  'study.portion.start': 'Start ({n})',
+  'study.portion.more': '10 more new words',
+  'study.portion.hard': 'Hard words ({n})',
   'study.mode.learn': 'Learn',
   'study.mode.write': 'Write',
   'study.mode.spell': 'Dictation',

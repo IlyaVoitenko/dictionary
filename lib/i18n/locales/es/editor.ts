@@ -1,4 +1,9 @@
 const editor = {
+  'editor.extra': 'Imagen y ejemplo',
+  'editor.examplePlaceholder': 'Ejemplo o nota (opcional)',
+  'editor.exampleN': 'Ejemplo {n}',
+  'editor.noteCol': 'Columna del ejemplo o la nota',
+  'editor.noteNone': 'No importar',
   'editor.titleEdit': 'Editar conjunto',
   'editor.titleNew': 'Nuevo conjunto',
   'editor.name': 'Título',

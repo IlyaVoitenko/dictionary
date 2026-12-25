@@ -126,6 +126,8 @@ export function sanitizeDoc(x: unknown): Doc | null {
           if (typeof c.image === 'string' && /^https:\/\/\S+$/.test(c.image) && c.image.length <= 500) {
             card.image = c.image;
           }
+          const example = str(c.example, 500).trim();
+          if (example) card.example = example;
           return card;
         }),
       folderId: typeof s.folderId === 'string' ? s.folderId.slice(0, 100) : null,
@@ -152,6 +154,7 @@ export function sanitizeDoc(x: unknown): Doc | null {
             correct: num(p.correct),
             wrong: num(p.wrong),
             last: num(p.last),
+            ...(num(p.first) > 0 ? { first: num(p.first) } : {}),
           },
         ];
       }),

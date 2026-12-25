@@ -303,7 +303,7 @@ export interface SharedSet {
   description: string;
   termLang: string;
   defLang: string;
-  cards: { term: string; def: string; image?: string }[];
+  cards: { term: string; def: string; image?: string; example?: string }[];
 }
 
 type ShareResult = { id: string | null; error?: string };
@@ -468,7 +468,7 @@ export const actions = {
       description: shared.description,
       termLang: shared.termLang,
       defLang: shared.defLang,
-      cards: shared.cards.map((c) => ({ id: uid(), term: c.term, def: c.def, ...(c.image ? { image: c.image } : {}) })),
+      cards: shared.cards.map((c) => ({ id: uid(), term: c.term, def: c.def, ...(c.image ? { image: c.image } : {}), ...(c.example ? { example: c.example } : {}) })),
       folderId: null,
       createdAt: now,
       updatedAt: now,
@@ -536,6 +536,8 @@ export const actions = {
             correct: p.correct + (ok ? 1 : 0),
             wrong: p.wrong + (ok ? 0 : 1),
             last: now,
+            // У слов, начатых до появления дневной порции, даты первой встречи нет.
+            ...(s.progress[cardId] ? (p.first ? { first: p.first } : {}) : { first: now }),
           },
         },
       };

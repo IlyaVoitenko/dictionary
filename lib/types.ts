@@ -5,6 +5,8 @@ export interface Card {
   starred?: boolean;
   /** Ссылка на картинку (только https). */
   image?: string;
+  /** Пример употребления или пометка к слову. */
+  example?: string;
 }
 
 export interface StudySet {
@@ -32,6 +34,8 @@ export interface CardProgress {
   correct: number;
   wrong: number;
   last: number;
+  /** Когда слово встретилось в тренировке впервые (для дневной порции). */
+  first?: number;
 }
 
 /** Карточка, подготовленная для тренировки (с языками сторон). */
@@ -41,6 +45,7 @@ export interface Item {
   def: string;
   termLang: string;
   defLang: string;
+  example?: string;
 }
 
 export type Side = 'term' | 'def';

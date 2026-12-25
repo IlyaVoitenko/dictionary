@@ -212,6 +212,11 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
         {fb && (
           <div className={`feedback ${fb.ok ? 'ok' : 'bad'}`} role="status">
             {fb.ok ? t('study.correct') : rich('study.correctAnswer', { b: (x) => <b>{x}</b> }, { answer })}
+            {/* Засчитан один вариант из нескольких — показываем перевод целиком. */}
+            {fb.ok && !options && answer.trim().toLowerCase() !== fb.given.trim().toLowerCase() && (
+              <span className="fb-note">{answer}</span>
+            )}
+            {item.example && <span className="fb-note">{item.example}</span>}
           </div>
         )}
 

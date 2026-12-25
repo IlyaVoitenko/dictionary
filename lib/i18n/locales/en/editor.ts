@@ -1,5 +1,10 @@
 /** Создание и редактирование набора. */
 const editor = {
+  'editor.extra': 'Picture and example',
+  'editor.examplePlaceholder': 'Example or note (optional)',
+  'editor.exampleN': 'Example {n}',
+  'editor.noteCol': 'Example or note column',
+  'editor.noteNone': 'Don’t import',
   'editor.titleEdit': 'Edit set',
   'editor.titleNew': 'New set',
   'editor.name': 'Title',

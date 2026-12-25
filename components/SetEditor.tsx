@@ -37,9 +37,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
   const [raw, setRaw] = useState('');
   // Храним ключ словаря, чтобы сообщение переводилось при смене языка.
   const [error, setError] = useState<Key | ''>('');
-  const [withImage, setWithImage] = useState<string[]>(
-    () => initial?.cards.filter((c) => c.image).map((c) => c.id) ?? [],
-  );
+  // Карточки с раскрытой строкой «картинка и пример».
+  const [withImage, setWithImage] = useState<string[]>([]);
 
   const patch = (id: string, p: Partial<Card>) =>
     setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...p } : c)));
@@ -57,28 +56,30 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
   const table = useMemo(() => parseTable(raw), [raw]);
   const [termCol, setTermCol] = useState(0);
   const [defCol, setDefCol] = useState(1);
+  /** Колонка с примером или пометкой; -1 — не брать. */
+  const [noteCol, setNoteCol] = useState(-1);
   const [headerChoice, setHeaderChoice] = useState<boolean | null>(null);
   const hasHeader = headerChoice ?? table?.header ?? false;
   const [cleanUp, setCleanUp] = useState(true);
   const { pairs: found, skipped } = useMemo(() => {
     if (!table) return parseImportDetailed(raw);
-    const pairs: [string, string][] = [];
+    const pairs: [string, string, string?][] = [];
     let skipped = 0;
     for (const row of table.rows.slice(hasHeader ? 1 : 0)) {
       const term = row[termCol] ?? '';
       const def = row[defCol] ?? '';
-      if (term && def) pairs.push([term, def]);
+      if (term && def) pairs.push([term, def, noteCol >= 0 ? row[noteCol] : undefined]);
       else skipped++;
     }
     return { pairs, skipped };
-  }, [raw, table, termCol, defCol, hasHeader]);
+  }, [raw, table, termCol, defCol, noteCol, hasHeader]);
   // Чистка мусора и отсев слов, которые в наборе уже есть: так набор можно
   // пополнять из того же файла, когда в нём появились новые строки.
   const { parsed, dupes } = useMemo(() => {
     const have = new Set(cards.map((c) => normalize(c.term)).filter(Boolean));
-    const out: [string, string][] = [];
+    const out: [string, string, string?][] = [];
     let dupes = 0;
-    for (const [a, b] of found) {
+    for (const [a, b, note] of found as [string, string, string?][]) {
       const term = cleanUp ? tidy(a) : a;
       const def = cleanUp ? tidy(b) : b;
       const key = normalize(term);
@@ -88,7 +89,7 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
         continue;
       }
       have.add(key);
-      out.push([term, def]);
+      out.push([term, def, note?.trim() || undefined]);
     }
     return { parsed: out, dupes };
   }, [found, cleanUp, cards]);
@@ -146,11 +147,12 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     setFileError('');
     setTermCol(0);
     setDefCol(1);
+    setNoteCol(-1);
     setHeaderChoice(null);
   };
 
   const doImport = () => {
-    const added = parsed.map(([term, def]) => ({ id: uid(), term, def }));
+    const added = parsed.map(([term, def, example]) => ({ id: uid(), term, def, ...(example ? { example } : {}) }));
     setCards((cs) => [...cs.filter((c) => c.term.trim() || c.def.trim()), ...added]);
     setRaw('');
     closeImport();
@@ -160,7 +162,13 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     const clean = cards
       .map((c) => {
         const image = c.image?.trim();
-        return { ...c, term: c.term.trim(), def: c.def.trim(), image: image || undefined };
+        return {
+          ...c,
+          term: c.term.trim(),
+          def: c.def.trim(),
+          image: image || undefined,
+          example: c.example?.trim() || undefined,
+        };
       })
       .filter((c) => c.term && c.def);
     if (clean.some((c) => c.image && !/^https:\/\/\S+$/.test(c.image))) {
@@ -279,9 +287,9 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
           />
           <span className="row" style={{ gap: 0, flexWrap: 'nowrap' }}>
             <button
-              className={`icon-btn ${c.image ? 'on' : ''}`}
-              aria-label={t('editor.image')}
-              title={t('editor.imageTitle')}
+              className={`icon-btn ${c.image || c.example ? 'on' : ''}`}
+              aria-label={t('editor.extra')}
+              title={t('editor.extra')}
               aria-expanded={withImage.includes(c.id)}
               onClick={() =>
                 setWithImage((w) => (w.includes(c.id) ? w.filter((x) => x !== c.id) : [...w, c.id]))
@@ -316,6 +324,16 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
               placeholder={t('editor.imagePlaceholder')}
               aria-label={t('editor.imageN', { n: i + 1 })}
               onChange={(e) => patch(c.id, { image: e.target.value })}
+            />
+          )}
+          {withImage.includes(c.id) && (
+            <input
+              className="input img-in"
+              value={c.example ?? ''}
+              maxLength={500}
+              placeholder={t('editor.examplePlaceholder')}
+              aria-label={t('editor.exampleN', { n: i + 1 })}
+              onChange={(e) => patch(c.id, { example: e.target.value })}
             />
           )}
         </div>
@@ -407,6 +425,22 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
                       </select>
                     </label>
                   ))}
+                  <label className="field" style={{ flex: 1, minWidth: 150 }}>
+                    {t('editor.noteCol')}
+                    <select
+                      className="select"
+                      style={{ width: '100%' }}
+                      value={noteCol}
+                      onChange={(e) => setNoteCol(Number(e.target.value))}
+                    >
+                      <option value={-1}>{t('editor.noteNone')}</option>
+                      {Array.from({ length: table.cols }, (_, i) => (
+                        <option key={i} value={i}>
+                          {colName(i)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
                 <label className="row small" style={{ gap: 8 }}>
                   <input

@@ -1,5 +1,6 @@
 /** Повторение по расписанию. */
 const review = {
+  'review.hard': 'Hard words ({n})',
   'review.title': 'Review',
   'review.close': 'Close and go back to home',
   'review.due': 'Due for review: {n}',

@@ -1,4 +1,9 @@
 const editor = {
+  'editor.extra': 'Картинка і приклад',
+  'editor.examplePlaceholder': 'Приклад або примітка (необов’язково)',
+  'editor.exampleN': 'Приклад {n}',
+  'editor.noteCol': 'Стовпець із прикладом або приміткою',
+  'editor.noteNone': 'Не брати',
   'editor.titleEdit': 'Редагування набору',
   'editor.titleNew': 'Новий набір',
   'editor.name': 'Назва',

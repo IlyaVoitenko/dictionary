@@ -1,4 +1,5 @@
 const set = {
+  'set.filter.hard': 'Schwierig ({n})',
   'set.mode.flashcards': 'Karteikarten',
   'set.mode.learn': 'Lernen',
   'set.mode.write': 'Schreiben',

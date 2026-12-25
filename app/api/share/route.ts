@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     description: set.description,
     termLang: set.termLang,
     defLang: set.defLang,
-    cards: set.cards.map((c) => ({ term: c.term, def: c.def, ...(c.image ? { image: c.image } : {}) })),
+    cards: set.cards.map((c) => ({ term: c.term, def: c.def, ...(c.image ? { image: c.image } : {}), ...(c.example ? { example: c.example } : {}) })),
   });
 
   const d = await db();

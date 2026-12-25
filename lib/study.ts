@@ -20,12 +20,26 @@ export function normalize(s: string): string {
     .trim();
 }
 
-/** Ответ засчитывается, если совпал целиком или с одним из вариантов через запятую / точку с запятой / слэш. */
+/** Служебные слова в начале не должны мешать: «to give up» и «give up» — один ответ. */
+const bare = (s: string) => normalize(s).replace(/^(?:to|a|an|the) (?=\S)/, '');
+
+/**
+ * Ответ засчитывается, если совпал целиком или с любым одним вариантом
+ * через запятую / точку с запятой / слэш. Скобки, регистр, знаки препинания
+ * и начальные to / a / an / the не учитываются.
+ */
 export function isCorrect(input: string, answer: string): boolean {
-  const n = normalize(input);
+  const n = bare(input);
   if (!n) return false;
-  const variants = [answer, ...answer.split(/[;,/]/)].map(normalize).filter(Boolean);
+  // Скобки убираем до деления: внутри них тоже бывают запятые.
+  const plain = answer.replace(/\([^)]*\)/g, ' ');
+  const variants = [plain, ...plain.split(/[;,/]/)].map(bare).filter(Boolean);
   return variants.includes(n);
+}
+
+/** Трудное слово: в нём ошибались хотя бы дважды, и оно ещё не выучено. */
+export function isHard(p?: CardProgress): boolean {
+  return !!p && p.wrong >= 2 && p.box < 4;
 }
 
 export function toItems(set: StudySet): Item[] {
@@ -35,6 +49,7 @@ export function toItems(set: StudySet): Item[] {
     def: c.def,
     termLang: set.termLang,
     defLang: set.defLang,
+    ...(c.example ? { example: c.example } : {}),
   }));
 }
 
