@@ -177,7 +177,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
           </div>
         ) : (
           <form
-            className="row"
+            className="row answer-form"
             onSubmit={(e) => {
               e.preventDefault();
               submit(input);

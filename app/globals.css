@@ -1995,3 +1995,22 @@ h2.sub {
     justify-content: center;
   }
 }
+
+/* Ввод ответа на телефоне: поле во всю ширину, под ним «Проверить», ниже «Не знаю». */
+@media (max-width: 640px) {
+  .answer-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .answer-form .input {
+    flex: none;
+    width: 100%;
+  }
+
+  .answer-form .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
