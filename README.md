@@ -1,84 +1,126 @@
 # End Words
 
-Веб-приложение для заучивания слов иностранного языка: карточки, тренировки, игры и интервальное повторение. Работает в браузере на компьютере и телефоне, ставится на главный экран как приложение и синхронизирует прогресс между устройствами через аккаунт.
+A web app for learning foreign vocabulary: flashcards, typed practice, games and spaced repetition. It runs in the browser on desktop and phone, can be added to the Home Screen, and keeps sets and progress in sync between devices through an account.
 
-Интерфейс на русском. Стартовые наборы — английский → русский, но свои наборы можно создавать для любой пары из 13 языков.
+The interface is available in nine languages and defaults to English. The starter sets teach English, but your own sets can pair any of 13 languages.
 
-## Возможности
+Live site: https://end-words.vercel.app
 
-**Наборы**
-- Создание и редактирование наборов, импорт списком (слово и перевод через табуляцию, тире или запятую), экспорт.
-- Картинки на карточках по ссылке.
-- Папки, поиск, библиотека с сортировкой и группировкой по времени последнего занятия.
-- Каталог готовых наборов.
-- Обмен по ссылке: получатель открывает набор без входа и добавляет копию себе.
+## Features
 
-**Тренировки**
-- Карточки с переворотом, перемешиванием и автопрокруткой.
-- Заучивание: сначала выбор из вариантов, затем ввод с клавиатуры.
-- Письмо, диктант (слово произносится — вы его записываете), тест из вопросов четырёх типов.
-- Повторение по интервалам: слово возвращается через 1, 2, 4, 8 и 16 дней.
+**Sets**
+- Create and edit sets, with an optional picture and an example or note on each card.
+- Import words by pasting a list or dropping a `.txt`, `.csv` or `.tsv` file. Spreadsheet exports with several columns let you choose which column is the word, the translation and the note.
+- Import cleans up numbering, stray symbols and extra spaces, and skips words the set already has.
+- Folders, search, and a library sorted by when you last studied.
+- A catalog of ready-made English sets with translations into eight languages.
+- Share a set by link: the recipient opens it without signing in and saves a copy.
+- Export a set, back everything up to a file, and restore from it.
 
-**Игры**
-- «Подбор» — найти пары на время.
-- «Блиц» — за 60 секунд решить, верен ли перевод.
-- «Лавина» — успеть написать слово, пока его перевод падает.
+**Practice**
+- Flashcards with flip, shuffle, autoplay and a choice of which side is shown first. The order, side and position are remembered per set.
+- Learn: multiple choice first, then typing.
+- Write, Dictation (the word is spoken and you type it) and a Test built from four question types.
+- Spaced repetition: a word comes back after 1, 2, 4, 8 and 16 days.
+- Daily portions: large sets are studied in sessions of due words plus a daily quota of new ones.
+- Hard words: anything missed twice or more gets its own filter and practice.
+- Forgiving answer check: any one of several listed translations is accepted, and case, punctuation, bracketed notes and a leading *to / a / an / the* are ignored.
 
-**Прочее**
-- Серия дней, достижения, уведомления о словах к повторению.
-- Озвучка слов средствами браузера.
-- Работа без входа: данные хранятся в браузере. С аккаунтом — синхронизируются между устройствами.
-- Резервная копия в файл и восстановление из неё.
+**Games**
+- Match: pair words and translations against the clock.
+- Blitz: 60 seconds to judge whether each translation is right.
+- Avalanche: type the word before its translation reaches the bottom.
 
-## Технологии
+**Everything else**
+- Day streak, achievements, and in-app notices about words due for review.
+- Words are read aloud by the browser's speech synthesis.
+- Works without an account: data stays in the browser. With an account it syncs between devices.
+- Dark theme.
+
+## Interface languages
+
+English, Spanish, German, French, Italian, Portuguese, Polish, Ukrainian and Russian. The choice is stored on the device. Translations were written without review by native speakers.
+
+## Tech stack
 
 - [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript
-- База данных: SQLite через `@libsql/client` — локально файл, в облаке [Turso](https://turso.tech)
-- Без UI-библиотек: собственные стили в `app/globals.css`
+- SQLite through `@libsql/client`: a local file in development, [Turso](https://turso.tech) in the cloud
+- No UI library: all styles live in `app/globals.css`
+- [Vitest](https://vitest.dev) for tests
 
-## Запуск
+## Getting started
 
-Нужен Node.js 20 или новее.
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Откройте http://localhost:3000. Локально база создаётся сама в файле `data/endwords.db`, настраивать ничего не нужно.
+Open http://localhost:3000. The local database is created automatically at `data/endwords.db`; nothing needs configuring.
 
-Сборка и запуск собранной версии:
+Build and run the production version:
 
 ```bash
 npm run build
 npm start
 ```
 
-## Переменные окружения
+## Tests
 
-Образец — в `.env.example`. Локально все они необязательны.
+```bash
+npm test
+```
 
-| Переменная | Назначение |
+The suite covers the logic that is easy to break without noticing:
+
+| File | What it checks |
 |---|---|
-| `TURSO_DATABASE_URL` | Адрес облачной базы Turso. Если не задан, используется локальный файл. |
-| `TURSO_AUTH_TOKEN` | Токен доступа к базе Turso. |
-| `SIGNUP_MODE` | Кто может регистрироваться: `open` — все, `first` — только первый аккаунт, `closed` — никто. |
+| `tests/study.test.ts` | Answer checking, list and spreadsheet import, clean-up of imported words, word status, wrong options for multiple choice |
+| `tests/merge.test.ts` | Sync merging (later edit wins, deletions stay deleted, order of merging does not matter) and validation of incoming data |
+| `tests/device.test.ts` | Remembered flashcard position, daily portion size, reminder time |
+| `tests/content.test.ts` | Every interface language has the same keys, placeholders and plural forms as English; every catalog word has a translation |
+| `tests/auth.test.ts` | Password hashing, sign-up input validation, same-origin check |
 
-## Размещение
+Pages and API routes are not covered by automated tests.
 
-Проект рассчитан на [Vercel](https://vercel.com) с базой Turso: подключите базу в разделе Storage проекта (переменные добавятся сами) и задайте `SIGNUP_MODE`. На Vercel приложение не запустится без `TURSO_DATABASE_URL`, потому что файловой системы для локальной базы там нет.
+Other scripts: `npm run test:watch` reruns tests on change, `npm run typecheck` runs the TypeScript compiler without emitting files.
 
-## Как устроено
+## Environment variables
+
+See `.env.example`. All of them are optional for local development.
+
+| Variable | Purpose |
+|---|---|
+| `TURSO_DATABASE_URL` | URL of the Turso database. When unset, the local file is used. |
+| `TURSO_AUTH_TOKEN` | Access token for the Turso database. |
+| `SIGNUP_MODE` | Who may register: `open` for anyone, `first` for the first account only, `closed` for nobody. |
+
+## Deployment
+
+The project is set up for [Vercel](https://vercel.com) with a Turso database: connect the database in the project's Storage tab (the variables are added for you) and set `SIGNUP_MODE`. On Vercel the app will not start without `TURSO_DATABASE_URL`, because there is no writable file system for the local database.
+
+Pushes to `main` deploy automatically.
+
+## Mobile app
+
+A separate repository wraps the live site in a [Capacitor](https://capacitorjs.com) shell for iOS and Android. The shell loads the site, so interface updates arrive without rebuilding the app. Inside the shell the account page offers a daily reminder as a local notification.
+
+## How it works
 
 ```
-app/            страницы и API (app/api)
-components/     общие компоненты: оболочка, редактор набора, движок тренировок
-lib/            хранилище, синхронизация, логика тренировок
-lib/server/     база данных и авторизация
-public/         иконка и сервис-воркер
+app/            pages and API routes (app/api)
+components/     shared components: shell, set editor, practice engine
+lib/            store, sync, practice logic
+lib/i18n/       interface dictionaries, one folder per language
+lib/catalog/    catalog titles and word translations per language
+lib/server/     database and authentication
+public/         icons and the service worker
+tests/          Vitest suites
 ```
 
-- **Данные сначала локальные.** Всё состояние лежит в `localStorage` и работает без сети. При входе оно объединяется с серверной копией: по каждому набору побеждает более позднее изменение, по каждому слову — более свежий прогресс, удалённое не возвращается.
-- **Аккаунты.** Почта и пароль; пароли хранятся как хеши scrypt, сессия — в HttpOnly-куке, в базе лежит только хеш её токена. Есть ограничение числа попыток входа.
-- **Ссылки на наборы.** По ссылке отдаётся только содержание набора — без прогресса, отметок и папок владельца.
-# dictionary
+- **Local first.** All state lives in `localStorage` and works offline. On sign-in it is merged with the server copy: for each set the later edit wins, for each word the more recent progress wins, and deleted items do not come back.
+- **Accounts.** Email and password. Passwords are stored as scrypt hashes, the session is an HttpOnly cookie, and the database holds only a hash of its token. Sign-in attempts are rate limited.
+- **Shared links.** A link exposes only the content of a set, without the owner's progress, stars or folders.
+- **Translations.** English is the source dictionary. A new interface string needs a key in every language folder; `npm test` fails if one is missing.
+- **Device-only settings.** Interface language, daily portion size, flashcard position and the reminder time are kept per device and are not synced.
