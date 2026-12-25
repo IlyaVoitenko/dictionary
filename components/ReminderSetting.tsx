@@ -51,7 +51,8 @@ export default function ReminderSetting() {
     setR(next);
     const res = await applyReminder(next, text(s, next));
     setDenied(res === 'denied');
-    if (res === 'denied') setR({ ...next, on: false });
+    // Не получилось поставить — переключатель не должен показывать «включено».
+    if (res !== 'ok') setR({ ...next, on: false });
   };
 
   const pad = (n: number) => String(n).padStart(2, '0');
