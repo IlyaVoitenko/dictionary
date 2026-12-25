@@ -23,6 +23,8 @@ const editor = {
   'editor.defCol': 'Spalte mit der Übersetzung',
   'editor.headerRow': 'Die erste Zeile ist eine Kopfzeile',
   'editor.colN': 'Spalte {n}',
+  'editor.clean': 'Überflüssige Zeichen und Leerzeichen entfernen',
+  'editor.dupes': 'schon im Set: {n}',
   'editor.pairs': 'Gefundene Paare: {n}',
   'editor.add': 'Hinzufügen',
   'editor.termN': 'Wort {n}',

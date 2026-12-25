@@ -23,6 +23,8 @@ const editor = {
   'editor.defCol': 'Colonne de la traduction',
   'editor.headerRow': 'La première ligne contient les en-têtes',
   'editor.colN': 'Colonne {n}',
+  'editor.clean': 'Supprimer les symboles et espaces superflus',
+  'editor.dupes': 'déjà dans la liste : {n}',
   'editor.pairs': 'Paires trouvées : {n}',
   'editor.add': 'Ajouter',
   'editor.termN': 'Mot {n}',

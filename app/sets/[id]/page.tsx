@@ -247,7 +247,15 @@ function SetView({ set }: { set: StudySet }) {
       </div>
 
       <div className="row between section">
-        <h2>{t('set.wordsHeading', { n: total })}</h2>
+        <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+          <h2>{t('set.wordsHeading', { n: total })}</h2>
+          <Link href={`/sets/${set.id}/edit#add`} className="btn sm">
+            {t('set.addWords')}
+          </Link>
+          <Link href={`/sets/${set.id}/edit#import`} className="btn sm">
+            {t('set.addFromFile')}
+          </Link>
+        </div>
         <div className="row">
           <button
             className={`chip ${filter === 'all' ? 'active' : ''}`}

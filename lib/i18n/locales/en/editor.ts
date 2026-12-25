@@ -25,6 +25,8 @@ const editor = {
   'editor.defCol': 'Translation column',
   'editor.headerRow': 'The first row is a header',
   'editor.colN': 'Column {n}',
+  'editor.clean': 'Remove extra symbols and spaces',
+  'editor.dupes': 'already in the set: {n}',
   'editor.pairs': 'Pairs found: {n}',
   'editor.add': 'Add',
   'editor.termN': 'Word {n}',

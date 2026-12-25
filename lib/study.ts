@@ -203,3 +203,23 @@ export function parseTable(text: string): ImportTable | null {
 export function parseImport(text: string): [string, string][] {
   return parseImportDetailed(text).pairs;
 }
+
+/**
+ * Убирает из слова или перевода служебный мусор заметок: нумерацию и маркеры
+ * в начале, знак «=» («stove (= cooker)» → «stove (cooker)»), лишние пробелы
+ * и знаки препинания на конце.
+ */
+export function tidy(text: string): string {
+  return text
+    .replace(/[\u00a0\u200b\ufeff]/g, ' ')
+    .replace(/^\s*(?:\d+[.)]|[-–—•*·])\s+/, '')
+    .replace(/\(\s*=\s*/g, '(')
+    .replace(/^\s*=\s*/, '')
+    .replace(/\s+=\s+/g, ', ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s+([,;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s,;:.]+$/, '')
+    .trim();
+}

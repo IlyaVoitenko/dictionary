@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Set löschen',
   'set.delete.title': 'Löschen',
   'set.deleteConfirm': 'Das Set „{title}“ samt Fortschritt löschen? Das lässt sich nicht rückgängig machen.',
+  'set.addWords': '+ Wörter hinzufügen',
+  'set.addFromFile': 'Aus Datei importieren',
   'set.wordsHeading': 'Wörter in diesem Set ({n})',
   'set.filter.all': 'Alle',
   'set.filter.starred': 'Markierte ({n})',

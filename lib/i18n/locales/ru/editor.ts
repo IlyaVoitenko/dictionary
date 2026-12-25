@@ -24,6 +24,8 @@ const editor = {
   'editor.defCol': 'Колонка с переводом',
   'editor.headerRow': 'Первая строка — заголовки',
   'editor.colN': 'Колонка {n}',
+  'editor.clean': 'Убирать лишние символы и пробелы',
+  'editor.dupes': 'уже есть в наборе: {n}',
   'editor.pairs': 'Распознано пар: {n}',
   'editor.add': 'Добавить',
   'editor.termN': 'Слово {n}',

@@ -23,6 +23,8 @@ const editor = {
   'editor.defCol': 'Стовпець із перекладом',
   'editor.headerRow': 'Перший рядок — заголовки',
   'editor.colN': 'Стовпець {n}',
+  'editor.clean': 'Прибирати зайві символи та пробіли',
+  'editor.dupes': 'уже є в наборі: {n}',
   'editor.pairs': 'Розпізнано пар: {n}',
   'editor.add': 'Додати',
   'editor.termN': 'Слово {n}',

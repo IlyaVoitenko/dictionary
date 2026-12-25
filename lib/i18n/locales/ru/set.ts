@@ -37,6 +37,8 @@ const set = {
   'set.delete.label': 'Удалить набор',
   'set.delete.title': 'Удалить',
   'set.deleteConfirm': 'Удалить набор «{title}» вместе с прогрессом? Это нельзя отменить.',
+  'set.addWords': '+ Добавить слова',
+  'set.addFromFile': 'Импорт из файла',
   'set.wordsHeading': 'Слова в наборе ({n})',
   'set.filter.all': 'Все',
   'set.filter.starred': 'Отмеченные ({n})',

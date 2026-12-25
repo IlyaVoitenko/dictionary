@@ -38,6 +38,8 @@ const set = {
   'set.delete.label': 'Delete set',
   'set.delete.title': 'Delete',
   'set.deleteConfirm': 'Delete the set “{title}” along with its progress? This can’t be undone.',
+  'set.addWords': '+ Add words',
+  'set.addFromFile': 'Import from file',
   'set.wordsHeading': 'Words in this set ({n})',
   'set.filter.all': 'All',
   'set.filter.starred': 'Starred ({n})',

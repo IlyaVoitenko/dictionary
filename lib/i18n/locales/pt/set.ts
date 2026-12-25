@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Excluir conjunto',
   'set.delete.title': 'Excluir',
   'set.deleteConfirm': 'Excluir o conjunto “{title}” junto com o progresso? Não é possível desfazer.',
+  'set.addWords': '+ Adicionar palavras',
+  'set.addFromFile': 'Importar de arquivo',
   'set.wordsHeading': 'Palavras neste conjunto ({n})',
   'set.filter.all': 'Todas',
   'set.filter.starred': 'Com estrela ({n})',

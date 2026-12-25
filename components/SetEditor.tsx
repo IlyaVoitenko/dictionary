@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
-import { parseImportDetailed, parseTable } from '@/lib/study';
+import { normalize, parseImportDetailed, parseTable, tidy } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
 
 const blank = (): Card => ({ id: uid(), term: '', def: '' });
@@ -59,7 +59,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
   const [defCol, setDefCol] = useState(1);
   const [headerChoice, setHeaderChoice] = useState<boolean | null>(null);
   const hasHeader = headerChoice ?? table?.header ?? false;
-  const { pairs: parsed, skipped } = useMemo(() => {
+  const [cleanUp, setCleanUp] = useState(true);
+  const { pairs: found, skipped } = useMemo(() => {
     if (!table) return parseImportDetailed(raw);
     const pairs: [string, string][] = [];
     let skipped = 0;
@@ -71,8 +72,42 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     }
     return { pairs, skipped };
   }, [raw, table, termCol, defCol, hasHeader]);
+  // Чистка мусора и отсев слов, которые в наборе уже есть: так набор можно
+  // пополнять из того же файла, когда в нём появились новые строки.
+  const { parsed, dupes } = useMemo(() => {
+    const have = new Set(cards.map((c) => normalize(c.term)).filter(Boolean));
+    const out: [string, string][] = [];
+    let dupes = 0;
+    for (const [a, b] of found) {
+      const term = cleanUp ? tidy(a) : a;
+      const def = cleanUp ? tidy(b) : b;
+      const key = normalize(term);
+      if (!term || !def) continue;
+      if (have.has(key)) {
+        dupes++;
+        continue;
+      }
+      have.add(key);
+      out.push([term, def]);
+    }
+    return { parsed: out, dupes };
+  }, [found, cleanUp, cards]);
   const colName = (i: number) =>
     (hasHeader && table?.rows[0][i]) || t('editor.colN', { n: i + 1 });
+  // Ссылка «Добавить слова» со страницы набора: #add — новая карточка, #import — окно импорта.
+  useEffect(() => {
+    if (window.location.hash === '#import') setImporting(true);
+    if (window.location.hash === '#add') {
+      setCards((cs) => [...cs, blank()]);
+      // Ждём, пока страница дорисуется, и ставим курсор в новую карточку.
+      setTimeout(() => {
+        const rows = document.querySelectorAll<HTMLElement>('.edit-row');
+        const input = rows[rows.length - 1]?.querySelector('input');
+        input?.scrollIntoView({ block: 'center' });
+        input?.focus({ preventScroll: true });
+      }, 300);
+    }
+  }, []);
   const [fileName, setFileName] = useState('');
   const [fileError, setFileError] = useState<Key | ''>('');
   const [over, setOver] = useState(false);
@@ -392,9 +427,14 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
                 )}
               </div>
             )}
+            <label className="row small" style={{ gap: 8 }}>
+              <input type="checkbox" checked={cleanUp} onChange={(e) => setCleanUp(e.target.checked)} />
+              {t('editor.clean')}
+            </label>
             <div className="row between">
               <span className="muted small">
                 {t('editor.pairs', { n: parsed.length })}
+                {dupes > 0 && ` · ${t('editor.dupes', { n: dupes })}`}
                 {skipped > 0 && ` · ${t('editor.skipped', { n: skipped })}`}
               </span>
               <span className="row">

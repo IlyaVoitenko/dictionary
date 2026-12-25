@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Supprimer la liste',
   'set.delete.title': 'Supprimer',
   'set.deleteConfirm': 'Supprimer la liste « {title} » et sa progression ? Cette action est irréversible.',
+  'set.addWords': '+ Ajouter des mots',
+  'set.addFromFile': 'Importer un fichier',
   'set.wordsHeading': 'Mots de la liste ({n})',
   'set.filter.all': 'Tous',
   'set.filter.starred': 'Favoris ({n})',

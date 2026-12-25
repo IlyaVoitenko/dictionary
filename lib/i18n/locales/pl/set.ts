@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Usuń zestaw',
   'set.delete.title': 'Usuń',
   'set.deleteConfirm': 'Usunąć zestaw „{title}” razem z postępami? Tej operacji nie można cofnąć.',
+  'set.addWords': '+ Dodaj słowa',
+  'set.addFromFile': 'Import z pliku',
   'set.wordsHeading': 'Słowa w zestawie ({n})',
   'set.filter.all': 'Wszystkie',
   'set.filter.starred': 'Z gwiazdką ({n})',

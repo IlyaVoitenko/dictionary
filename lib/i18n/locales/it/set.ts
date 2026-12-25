@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Elimina set',
   'set.delete.title': 'Elimina',
   'set.deleteConfirm': 'Eliminare il set “{title}” insieme ai suoi progressi? L’operazione non può essere annullata.',
+  'set.addWords': '+ Aggiungi parole',
+  'set.addFromFile': 'Importa da file',
   'set.wordsHeading': 'Parole in questo set ({n})',
   'set.filter.all': 'Tutte',
   'set.filter.starred': 'Con stella ({n})',

@@ -36,6 +36,8 @@ const set = {
   'set.delete.label': 'Видалити набір',
   'set.delete.title': 'Видалити',
   'set.deleteConfirm': 'Видалити набір «{title}» разом із прогресом? Цю дію не можна скасувати.',
+  'set.addWords': '+ Додати слова',
+  'set.addFromFile': 'Імпорт із файлу',
   'set.wordsHeading': 'Слова в наборі ({n})',
   'set.filter.all': 'Усі',
   'set.filter.starred': 'Позначені ({n})',

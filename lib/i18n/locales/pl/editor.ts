@@ -23,6 +23,8 @@ const editor = {
   'editor.defCol': 'Kolumna z tłumaczeniem',
   'editor.headerRow': 'Pierwszy wiersz to nagłówki',
   'editor.colN': 'Kolumna {n}',
+  'editor.clean': 'Usuwaj zbędne znaki i spacje',
+  'editor.dupes': 'już w zestawie: {n}',
   'editor.pairs': 'Znalezione pary: {n}',
   'editor.add': 'Dodaj',
   'editor.termN': 'Słowo {n}',
