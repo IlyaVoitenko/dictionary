@@ -1898,3 +1898,79 @@ h2.sub {
   font-size: 1rem;
   margin-top: 14px;
 }
+
+/* Меню действий с набором: редкие действия спрятаны за одной кнопкой. */
+.more {
+  position: relative;
+}
+
+.more-back {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 41;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+}
+
+.more-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.more-menu > *:hover,
+.more-menu > *:focus-visible {
+  background: var(--surface-2);
+}
+
+.more-menu > .danger {
+  color: var(--bad);
+}
+
+.more-menu svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* На телефоне меню — панель у нижнего края: до неё удобно тянуться пальцем. */
+@media (max-width: 820px) {
+  .more-back {
+    background: rgba(5, 5, 25, 0.6);
+  }
+
+  .more-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 8px;
+  }
+
+  .more-menu > * {
+    padding: 14px 12px;
+  }
+}

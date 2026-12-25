@@ -1,4 +1,5 @@
 const set = {
+  'set.actions': 'Дії з набором',
   'set.filter.hard': 'Складні ({n})',
   'set.mode.flashcards': 'Картки',
   'set.mode.learn': 'Заучування',

@@ -1,4 +1,11 @@
 const PATHS: Record<string, React.ReactNode> = {
+  more: (
+    <>
+      <circle cx="5.5" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="18.5" cy="12" r="1.2" fill="currentColor" />
+    </>
+  ),
   home: <path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z" />,
   repeat: (
     <>

@@ -1,4 +1,5 @@
 const set = {
+  'set.actions': 'Acciones del conjunto',
   'set.filter.hard': 'Difíciles ({n})',
   'set.mode.flashcards': 'Tarjetas',
   'set.mode.learn': 'Aprender',

@@ -35,6 +35,7 @@ function SetView({ set }: { set: StudySet }) {
   const [sort, setSort] = useState<'orig' | 'abc'>('orig');
   const [exporting, setExporting] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const total = set.cards.length;
@@ -177,7 +178,7 @@ function SetView({ set }: { set: StudySet }) {
             </span>
           ))}
         </div>
-        <div className="row" style={{ gap: 4 }}>
+        <div className="row" style={{ gap: 8 }}>
           <select
             className="select"
             style={{ backgroundColor: 'var(--surface)' }}
@@ -192,54 +193,70 @@ function SetView({ set }: { set: StudySet }) {
               </option>
             ))}
           </select>
-          <Link href={`/sets/${set.id}/edit`} className="icon-btn" aria-label={t('set.edit.label')} title={t('set.edit.title')}>
-            <Icon name="edit" />
-          </Link>
-          <button
-            className="icon-btn"
-            aria-label={t('set.duplicate.label')}
-            title={t('set.duplicate.title')}
-            onClick={() => {
-              const id = actions.duplicateSet(set.id, (title) => t('set.copyTitle', { title }));
-              if (id) router.push(`/sets/${id}`);
-            }}
-          >
-            <Icon name="copy" />
-          </button>
-          <button
-            className="icon-btn"
-            aria-label={t('set.share.label')}
-            title={t('set.share.title')}
-            onClick={() => setSharing(true)}
-          >
-            <Icon name="link" />
-          </button>
-          <button className="icon-btn" aria-label={t('set.export.label')} title={t('set.export.title')} onClick={() => setExporting(true)}>
-            <Icon name="share" />
-          </button>
-          <button
-            className="icon-btn"
-            aria-label={t('set.reset')}
-            title={t('set.reset')}
-            onClick={() => {
-              if (confirm(t('set.resetConfirm'))) actions.resetProgress(set.id);
-            }}
-          >
-            <Icon name="repeat" />
-          </button>
-          <button
-            className="icon-btn danger"
-            aria-label={t('set.delete.label')}
-            title={t('set.delete.title')}
-            onClick={() => {
-              if (confirm(t('set.deleteConfirm', { title: set.title }))) {
-                actions.deleteSet(set.id);
-                router.push('/');
-              }
-            }}
-          >
-            <Icon name="trash" />
-          </button>
+          <div className="more">
+            <button
+              className={`icon-btn bordered ${menu ? 'on' : ''}`}
+              aria-label={t('set.actions')}
+              title={t('set.actions')}
+              aria-haspopup="menu"
+              aria-expanded={menu}
+              onClick={() => setMenu((v) => !v)}
+            >
+              <Icon name="more" />
+            </button>
+            {menu && (
+              <>
+                <div className="more-back" onClick={() => setMenu(false)} />
+                {/* Любой пункт — действие, после него меню закрывается. */}
+                <div className="more-menu" role="menu" onClick={() => setMenu(false)}>
+                  <Link href={`/sets/${set.id}/edit`} role="menuitem">
+                    <Icon name="edit" />
+                    {t('set.edit.title')}
+                  </Link>
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      const id = actions.duplicateSet(set.id, (title) => t('set.copyTitle', { title }));
+                      if (id) router.push(`/sets/${id}`);
+                    }}
+                  >
+                    <Icon name="copy" />
+                    {t('set.duplicate.title')}
+                  </button>
+                  <button role="menuitem" onClick={() => setSharing(true)}>
+                    <Icon name="link" />
+                    {t('set.share.title')}
+                  </button>
+                  <button role="menuitem" onClick={() => setExporting(true)}>
+                    <Icon name="share" />
+                    {t('set.export.title')}
+                  </button>
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      if (confirm(t('set.resetConfirm'))) actions.resetProgress(set.id);
+                    }}
+                  >
+                    <Icon name="repeat" />
+                    {t('set.reset')}
+                  </button>
+                  <button
+                    role="menuitem"
+                    className="danger"
+                    onClick={() => {
+                      if (confirm(t('set.deleteConfirm', { title: set.title }))) {
+                        actions.deleteSet(set.id);
+                        router.push('/');
+                      }
+                    }}
+                  >
+                    <Icon name="trash" />
+                    {t('set.delete.title')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
       <div className="meter big">
