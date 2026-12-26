@@ -52,7 +52,7 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
 
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="panel modal stack" role="dialog" aria-label={t('share.title')} onClick={(e) => e.stopPropagation()}>
+      <div className="panel modal stack" role="dialog" aria-modal="true" aria-label={t('share.title')} onClick={(e) => e.stopPropagation()}>
         <h2>{t('share.title')}</h2>
 
         {!signedIn ? (

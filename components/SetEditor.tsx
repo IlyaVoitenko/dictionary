@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
+import { useEscape } from '@/lib/useEscape';
 import { normalize, parseImportDetailed, parseTable, tidy } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
 
@@ -150,6 +151,7 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     setNoteCol(-1);
     setHeaderChoice(null);
   };
+  useEscape(importing, closeImport);
 
   const doImport = () => {
     const added = parsed.map(([term, def, example]) => ({ id: uid(), term, def, ...(example ? { example } : {}) }));
@@ -359,7 +361,13 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
 
       {importing && (
         <div className="modal-back" onClick={closeImport}>
-          <div className="panel modal stack" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="panel modal stack"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('editor.import')}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h2>{t('editor.import')}</h2>
             <p className="muted small">
               {t('editor.importHint')}

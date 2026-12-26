@@ -7,6 +7,7 @@ import Icon from '@/components/Icon';
 import ShareDialog from '@/components/ShareDialog';
 import WithSet from '@/components/WithSet';
 import { useI18n } from '@/lib/i18n';
+import { useEscape } from '@/lib/useEscape';
 import { actions, useStore } from '@/lib/store';
 import { loadDeck, saveDeck, type Deck } from '@/lib/deck';
 import { formatTime, isHard, speak, statusOf, shuffle } from '@/lib/study';
@@ -38,6 +39,8 @@ function SetView({ set }: { set: StudySet }) {
   const [sharing, setSharing] = useState(false);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  useEscape(menu, () => setMenu(false));
+  useEscape(exporting, () => setExporting(false));
 
   const total = set.cards.length;
   const n = total || 1;
@@ -384,7 +387,13 @@ function SetView({ set }: { set: StudySet }) {
 
       {exporting && (
         <div className="modal-back" onClick={() => setExporting(false)}>
-          <div className="panel modal stack" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="panel modal stack"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('set.export.label')}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h2>{t('set.export.label')}</h2>
             <p className="muted small">
               {t('set.export.hint')}

@@ -5,3 +5,6 @@ next-env.d.ts
 data
 .env*.local
 .vercel
+
+# сторонние скиллы ставятся по skills-lock.json
+.claude/skills/

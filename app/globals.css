@@ -99,13 +99,16 @@ svg {
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .side {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -143,10 +146,11 @@ svg {
   text-align: left;
   width: 100%;
 }
-
-.side-link:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .side-link:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 
 .side-link.active {
@@ -241,9 +245,10 @@ svg {
   color: #fff;
   flex: none;
 }
-
-.round-btn:hover {
-  background: var(--accent-hover);
+@media (hover: hover) {
+  .round-btn:hover {
+    background: var(--accent-hover);
+  }
 }
 
 .avatar {
@@ -350,9 +355,10 @@ svg {
   white-space: nowrap;
   transition: background 0.12s, border-color 0.12s;
 }
-
-.btn:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--surface-2);
+  }
 }
 
 .btn:disabled {
@@ -365,10 +371,11 @@ svg {
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-
-.btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
 }
 
 .btn.warm {
@@ -382,9 +389,10 @@ svg {
   border-color: transparent;
   color: var(--accent-text);
 }
-
-.btn.ghost:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .btn.ghost:hover {
+    background: var(--accent-soft);
+  }
 }
 
 .btn.danger {
@@ -416,10 +424,11 @@ svg {
   color: var(--muted);
   flex: none;
 }
-
-.icon-btn:hover:not(:disabled) {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .icon-btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 
 .icon-btn:disabled {
@@ -430,10 +439,11 @@ svg {
 .icon-btn.on {
   color: var(--sun);
 }
-
-.icon-btn.danger:hover:not(:disabled) {
-  background: var(--bad-soft);
-  color: var(--bad);
+@media (hover: hover) {
+  .icon-btn.danger:hover:not(:disabled) {
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
 }
 
 .icon-btn.bordered {
@@ -535,10 +545,11 @@ label.field > * {
   color: var(--muted);
   cursor: pointer;
 }
-
-.chip:hover:not(:disabled) {
-  border-color: var(--muted);
-  color: var(--ink);
+@media (hover: hover) {
+  .chip:hover:not(:disabled) {
+    border-color: var(--muted);
+    color: var(--ink);
+  }
 }
 
 .chip:disabled {
@@ -672,9 +683,10 @@ label.field > * {
   background: transparent;
   transition: background 0.12s;
 }
-
-a.set-card:hover::after {
-  background: var(--accent-text);
+@media (hover: hover) {
+  a.set-card:hover::after {
+    background: var(--accent-text);
+  }
 }
 
 .set-card h3 {
@@ -769,9 +781,10 @@ a.set-card:hover::after {
   height: 4px;
   background: transparent;
 }
-
-.lib-row:hover::after {
-  background: var(--accent-text);
+@media (hover: hover) {
+  .lib-row:hover::after {
+    background: var(--accent-text);
+  }
 }
 
 .lib-row .meta {
@@ -902,9 +915,10 @@ a.set-card:hover::after {
   font-weight: 500;
   line-height: 1.4;
 }
-
-.note:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .note:hover {
+    background: var(--surface-2);
+  }
 }
 
 /* ---------- страница набора ---------- */
@@ -938,9 +952,10 @@ a.set-card:hover::after {
   height: 4px;
   background: transparent;
 }
-
-.mode:hover::after {
-  background: var(--accent-text);
+@media (hover: hover) {
+  .mode:hover::after {
+    background: var(--accent-text);
+  }
 }
 
 .mode .ico {
@@ -1251,9 +1266,10 @@ h2.sub {
   place-items: center;
   flex: none;
 }
-
-.opt:hover:not(:disabled) {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .opt:hover:not(:disabled) {
+    border-color: var(--muted);
+  }
 }
 
 .opt:disabled {
@@ -1330,9 +1346,10 @@ h2.sub {
   overflow-wrap: anywhere;
   transition: opacity 0.25s, transform 0.1s;
 }
-
-.tile:hover {
-  border-color: var(--line);
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--line);
+  }
 }
 
 .tile.sel {
@@ -1480,7 +1497,9 @@ h2.sub {
 .modal {
   width: min(580px, 100%);
   max-height: 90vh;
+  max-height: 90dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--shadow-lift);
 }
 
@@ -1580,12 +1599,6 @@ h2.sub {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
 
 @media (max-width: 640px) {
   .bell-menu {
@@ -1697,9 +1710,10 @@ h2.sub {
   border-radius: var(--r);
   min-width: 0;
 }
-
-.recent:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .recent:hover {
+    background: var(--surface-2);
+  }
 }
 
 .recent .rtile {
@@ -1765,7 +1779,7 @@ h2.sub {
     padding: calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 0.22s ease, visibility 0.22s;
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.3s;
   }
   .menu-open .side {
     transform: none;
@@ -1942,10 +1956,14 @@ h2.sub {
   text-decoration: none;
   cursor: pointer;
 }
-
-.more-menu > *:hover,
 .more-menu > *:focus-visible {
   background: var(--surface-2);
+}
+
+@media (hover: hover) {
+  .more-menu > *:hover {
+    background: var(--surface-2);
+  }
 }
 
 .more-menu > .danger {
@@ -2052,13 +2070,13 @@ label {
 
 .btn:active:not(:disabled),
 .chip:active:not(:disabled),
-.round-btn:active,
+.round-btn:active:not(:disabled),
 .mode:active {
   transform: scale(0.97);
 }
 
 .icon-btn:active:not(:disabled) {
-  transform: scale(0.9);
+  transform: scale(0.94);
 }
 
 .flash:active .flash-in {
@@ -2067,7 +2085,7 @@ label {
 
 .flash-in {
   transition:
-    transform 0.45s var(--ease-out),
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
     scale 0.14s var(--ease-out);
 }
 
@@ -2140,11 +2158,67 @@ label {
   }
 }
 
+/* Окна: выходят из центра, фон затемняется вместе с ними. */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.modal {
+  animation: modal-in 0.22s var(--ease-out);
+}
+
+.modal-back {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Прокрутка меню не «протекает» на страницу под ним. */
+.more-menu,
+.bell-menu {
+  overscroll-behavior: contain;
+}
+
+/* Заголовки делятся на ровные строки, в абзацах нет одиноких слов в конце. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* «Уменьшение движения»: ничего не едет и не масштабируется, но мягкое
+   проявление остаётся — резкое появление тоже неприятно. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition: none !important;
+    transition-property: opacity, background-color, border-color, color !important;
+    transition-duration: 0.15s !important;
     animation: none !important;
+  }
+
+  .more-menu,
+  .bell-menu,
+  .more-back,
+  .modal,
+  .modal-back {
+    animation: fade-in 0.15s ease-out !important;
+  }
+
+  .btn:active,
+  .chip:active,
+  .icon-btn:active,
+  .round-btn:active,
+  .mode:active {
+    transform: none !important;
+  }
+
+  .flash:active .flash-in {
+    scale: 1;
   }
 }
