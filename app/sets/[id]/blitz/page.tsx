@@ -90,7 +90,7 @@ function Blitz({ set }: { set: StudySet }) {
       {phase === 'play' && pair ? (
         <>
           <div className="bar">
-            <i style={{ width: `${(Math.max(0, left) / ROUND) * 100}%` }} />
+            <i style={{ '--p': (Math.max(0, left) / ROUND) * 100 } as React.CSSProperties} />
           </div>
           <div className={`question game-card ${flash ?? ''}`} key={score + ':' + left}>
             <span className="q-label">{t('blitz.question')}</span>
@@ -124,7 +124,7 @@ function Blitz({ set }: { set: StudySet }) {
             </>
           ) : (
             <>
-              <h1>{t('blitz.title')}</h1>
+              <h2 className="as-h1">{t('blitz.title')}</h2>
               <p className="muted">
                 {tn('blitz.intro', ROUND)} {tn('blitz.penalty', PENALTY)}
                 {best ? ` ${t('common.yourRecord', { value: best })}.` : ''}

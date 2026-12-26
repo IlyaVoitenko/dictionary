@@ -11,6 +11,7 @@ const shell = {
   'shell.newFolder': 'Nouveau dossier',
   'shell.folderPrompt': 'Nom du dossier',
   'shell.account': 'Compte',
+  'shell.skip': 'Aller au contenu',
   'shell.logoHome': 'End Words, aller à l’accueil',
   'shell.search': 'Rechercher listes et mots',
   'shell.setMissing.title': 'Liste introuvable',

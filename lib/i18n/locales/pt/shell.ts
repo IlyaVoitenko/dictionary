@@ -11,6 +11,7 @@ const shell = {
   'shell.newFolder': 'Nova pasta',
   'shell.folderPrompt': 'Nome da pasta',
   'shell.account': 'Conta',
+  'shell.skip': 'Ir para o conteúdo',
   'shell.logoHome': 'End Words, ir para o início',
   'shell.search': 'Buscar conjuntos e palavras',
   'shell.setMissing.title': 'Conjunto não encontrado',

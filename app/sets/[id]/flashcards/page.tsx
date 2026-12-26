@@ -106,7 +106,7 @@ function Flashcards({ set }: { set: StudySet }) {
         }
       />
       <div className="bar">
-        <i style={{ width: `${order.length ? (idx / order.length) * 100 : 0}%` }} />
+        <i style={{ '--p': order.length ? (idx / order.length) * 100 : 0 } as React.CSSProperties} />
       </div>
 
       <div className="row" style={{ marginBottom: 14 }}>
@@ -141,7 +141,7 @@ function Flashcards({ set }: { set: StudySet }) {
 
       {finished || !card ? (
         <div className="panel center stack" style={{ padding: 40 }}>
-          <h1>{t(order.length ? 'flashcards.done' : 'flashcards.empty')}</h1>
+          <h2 className="as-h1">{t(order.length ? 'flashcards.done' : 'flashcards.empty')}</h2>
           {order.length > 0 && (
             <p className="muted">{t('flashcards.summary', { known, unknown: unknown.length })}</p>
           )}

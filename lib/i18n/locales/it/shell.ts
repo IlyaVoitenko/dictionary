@@ -11,6 +11,7 @@ const shell = {
   'shell.newFolder': 'Nuova cartella',
   'shell.folderPrompt': 'Nome della cartella',
   'shell.account': 'Account',
+  'shell.skip': 'Vai al contenuto',
   'shell.logoHome': 'End Words, vai alla home',
   'shell.search': 'Cerca set e parole',
   'shell.setMissing.title': 'Set non trovato',

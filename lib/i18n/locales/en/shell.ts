@@ -12,6 +12,7 @@ const shell = {
   'shell.newFolder': 'New folder',
   'shell.folderPrompt': 'Folder name',
   'shell.account': 'Account',
+  'shell.skip': 'Skip to content',
   'shell.logoHome': 'End Words, go to home',
   'shell.search': 'Search sets and words',
   'shell.setMissing.title': 'Set not found',

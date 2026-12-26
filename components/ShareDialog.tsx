@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useI18n, type Key } from '@/lib/i18n';
+import { useDialog } from '@/lib/useDialog';
 import { share, useAccount } from '@/lib/store';
 import type { StudySet } from '@/lib/types';
 
@@ -31,11 +32,7 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
     };
   }, [signedIn, set.id]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const box = useDialog<HTMLDivElement>(true, onClose, '[aria-haspopup="menu"]');
 
   const url = id ? `${window.location.origin}/s/${id}` : '';
 
@@ -52,7 +49,7 @@ export default function ShareDialog({ set, onClose }: { set: StudySet; onClose: 
 
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="panel modal stack" role="dialog" aria-modal="true" aria-label={t('share.title')} onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} className="panel modal stack" role="dialog" aria-modal="true" aria-label={t('share.title')} onClick={(e) => e.stopPropagation()}>
         <h2>{t('share.title')}</h2>
 
         {!signedIn ? (

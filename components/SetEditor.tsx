@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useI18n, type Key } from '@/lib/i18n';
 import { actions, uid, useStore } from '@/lib/store';
-import { useEscape } from '@/lib/useEscape';
+import { useDialog } from '@/lib/useDialog';
 import { normalize, parseImportDetailed, parseTable, tidy } from '@/lib/study';
 import { LANGS, type Card, type StudySet } from '@/lib/types';
 
@@ -151,7 +151,7 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
     setNoteCol(-1);
     setHeaderChoice(null);
   };
-  useEscape(importing, closeImport);
+  const importBox = useDialog<HTMLDivElement>(importing, closeImport);
 
   const doImport = () => {
     const added = parsed.map(([term, def, example]) => ({ id: uid(), term, def, ...(example ? { example } : {}) }));
@@ -362,6 +362,8 @@ export default function SetEditor({ initial }: { initial?: StudySet }) {
       {importing && (
         <div className="modal-back" onClick={closeImport}>
           <div
+            ref={importBox}
+            tabIndex={-1}
             className="panel modal stack"
             role="dialog"
             aria-modal="true"

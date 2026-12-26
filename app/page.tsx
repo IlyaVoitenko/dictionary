@@ -74,11 +74,12 @@ export default function Home() {
 
   return (
     <div className="container">
+      <h1 className="sr-only">{t('shell.nav.home')}</h1>
       {!query && !activeFolder && jump.length > 0 && (
         <section className="stack jump-section">
           <h2 className="home-h">{started ? t('common.continue') : t('home.jump.start')}</h2>
           <div className="jump">
-            {jump.map(({ set, at, stats }) => {
+            {jump.map(({ set, at, stats }, i) => {
               const done = stats.mastered === stats.total;
               return (
                 <div key={set.id} className="jump-card">
@@ -96,7 +97,11 @@ export default function Home() {
                         ? t('home.jump.progress', { mastered: stats.mastered, total: stats.total })
                         : tn('home.jump.notStarted', stats.total)}
                   </span>
-                  <Link href={`/sets/${set.id}/${done ? 'flashcards' : 'learn'}`} className="btn primary pill">
+                  {/* Залита одна кнопка на экран: повторение, а если повторять нечего — первый набор. */}
+                  <Link
+                    href={`/sets/${set.id}/${done ? 'flashcards' : 'learn'}`}
+                    className={`btn pill ${due === 0 && i === 0 ? 'primary' : ''}`}
+                  >
                     {done ? t('home.jump.flashcards') : at ? t('common.continue') : t('common.start')}
                   </Link>
                 </div>

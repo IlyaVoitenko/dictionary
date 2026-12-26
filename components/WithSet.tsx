@@ -36,7 +36,7 @@ export function StudyHead({ set, mode, right }: { set: StudySet; mode: string; r
   const { t } = useI18n();
   return (
     <div className="study-head">
-      <span className="mode-name">{mode}</span>
+      <h1 className="mode-name">{mode}</h1>
       <span className="set-name">{set.title}</span>
       <span className="right">
         {right}

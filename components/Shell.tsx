@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Bell from '@/components/Bell';
 import Icon from '@/components/Icon';
 import LangSelect from '@/components/LangSelect';
@@ -46,7 +46,34 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  if (FOCUS.test(path)) return <main className="focus">{children}</main>;
+  // Заголовок вкладки повторяет заголовок экрана, а после перехода фокус
+  // встаёт на содержимое — иначе программа чтения не узнаёт о смене экрана.
+  const firstView = useRef(true);
+  useEffect(() => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const apply = () => {
+      const name = main.querySelector('h1')?.textContent?.trim();
+      const title = name && name !== 'End Words' ? `${name} · End Words` : 'End Words';
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    const watch = new MutationObserver(apply);
+    watch.observe(main, { childList: true, subtree: true, characterData: true });
+    // Next после перехода сам ставит общий заголовок — возвращаем свой.
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    if (firstView.current) firstView.current = false;
+    else if (!main.contains(document.activeElement)) main.focus({ preventScroll: true });
+    return () => watch.disconnect();
+  }, [path]);
+
+  if (FOCUS.test(path)) {
+    return (
+      <main id="main" tabIndex={-1} className="focus">
+        {children}
+      </main>
+    );
+  }
 
   const openFolder = (id: string | null) => {
     setUi({ folder: id, query: '' });
@@ -62,6 +89,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`app ${menu ? 'menu-open' : ''}`}>
+      <a href="#main" className="skip-link">
+        {t('shell.skip')}
+      </a>
       <div className="side-back" onClick={() => setMenu(false)} />
       <ReminderSync />
       {/* Любое нажатие внутри меню — это переход, поэтому оно закрывается. */}
@@ -164,7 +194,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           )}
         </header>
-        <main>{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
       </div>
     </div>
   );

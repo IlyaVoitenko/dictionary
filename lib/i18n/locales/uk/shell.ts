@@ -11,6 +11,7 @@ const shell = {
   'shell.newFolder': 'Нова папка',
   'shell.folderPrompt': 'Назва папки',
   'shell.account': 'Обліковий запис',
+  'shell.skip': 'Перейти до вмісту',
   'shell.logoHome': 'End Words, на головну',
   'shell.search': 'Пошук наборів і слів',
   'shell.setMissing.title': 'Набір не знайдено',

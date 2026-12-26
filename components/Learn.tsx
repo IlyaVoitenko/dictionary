@@ -64,7 +64,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
   if (!item) {
     return (
       <div className="panel center stack" style={{ padding: 40 }}>
-        <h1>{t('study.done.title')}</h1>
+        <h2 className="as-h1">{t('study.done.title')}</h2>
         <p className="muted">{tn('study.done.text', items.length)}</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button
@@ -112,7 +112,7 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
   return (
     <>
       <div className="bar" role="progressbar" aria-valuenow={gained} aria-valuemax={total}>
-        <i style={{ width: `${(gained / total) * 100}%` }} />
+        <i style={{ '--p': (gained / total) * 100 } as React.CSSProperties} />
       </div>
 
       {writeOnly && !spell && (
@@ -209,16 +209,19 @@ export default function Learn({ items, pool = items, writeOnly, spell, backHref 
           </form>
         )}
 
-        {fb && (
-          <div className={`feedback ${fb.ok ? 'ok' : 'bad'}`} role="status">
-            {fb.ok ? t('study.correct') : rich('study.correctAnswer', { b: (x) => <b>{x}</b> }, { answer })}
-            {/* Засчитан один вариант из нескольких — показываем перевод целиком. */}
-            {fb.ok && !options && answer.trim().toLowerCase() !== fb.given.trim().toLowerCase() && (
-              <span className="fb-note">{answer}</span>
-            )}
-            {item.example && <span className="fb-note">{item.example}</span>}
-          </div>
-        )}
+        {/* Область объявлений стоит на странице заранее: тогда ответ озвучивается. */}
+        <div role="status">
+          {fb && (
+            <div className={`feedback ${fb.ok ? 'ok' : 'bad'}`}>
+              {fb.ok ? t('study.correct') : rich('study.correctAnswer', { b: (x) => <b>{x}</b> }, { answer })}
+              {/* Засчитан один вариант из нескольких — показываем перевод целиком. */}
+              {fb.ok && !options && answer.trim().toLowerCase() !== fb.given.trim().toLowerCase() && (
+                <span className="fb-note">{answer}</span>
+              )}
+              {item.example && <span className="fb-note">{item.example}</span>}
+            </div>
+          )}
+        </div>
 
         {fb && (
           <div className="row" style={{ marginTop: 14, justifyContent: 'flex-end' }}>

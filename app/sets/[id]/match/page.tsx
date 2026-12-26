@@ -96,7 +96,7 @@ function Match({ set }: { set: StudySet }) {
             </>
           ) : (
             <>
-              <h1>{t('match.intro.title')}</h1>
+              <h2 className="as-h1">{t('match.intro.title')}</h2>
               <p className="muted">
                 {t('match.intro.text')}
                 {best ? ` ${t('common.yourRecord', { value: formatTime(best) })}.` : ''}

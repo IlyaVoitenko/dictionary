@@ -175,7 +175,7 @@ function Rain({ set }: { set: StudySet }) {
             </>
           ) : (
             <>
-              <h1>{t('rain.title')}</h1>
+              <h2 className="as-h1">{t('rain.title')}</h2>
               <p className="muted">
                 {t('rain.intro')}
                 {best ? ` ${t('common.yourRecord', { value: best })}.` : ''}

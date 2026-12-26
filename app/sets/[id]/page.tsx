@@ -7,7 +7,7 @@ import Icon from '@/components/Icon';
 import ShareDialog from '@/components/ShareDialog';
 import WithSet from '@/components/WithSet';
 import { useI18n } from '@/lib/i18n';
-import { useEscape } from '@/lib/useEscape';
+import { useDialog, useEscape } from '@/lib/useDialog';
 import { actions, useStore } from '@/lib/store';
 import { loadDeck, saveDeck, type Deck } from '@/lib/deck';
 import { formatTime, isHard, speak, statusOf, shuffle } from '@/lib/study';
@@ -40,7 +40,7 @@ function SetView({ set }: { set: StudySet }) {
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   useEscape(menu, () => setMenu(false));
-  useEscape(exporting, () => setExporting(false));
+  const exportBox = useDialog<HTMLDivElement>(exporting, () => setExporting(false), '[aria-haspopup="menu"]');
 
   const total = set.cards.length;
   const n = total || 1;
@@ -388,6 +388,8 @@ function SetView({ set }: { set: StudySet }) {
       {exporting && (
         <div className="modal-back" onClick={() => setExporting(false)}>
           <div
+            ref={exportBox}
+            tabIndex={-1}
             className="panel modal stack"
             role="dialog"
             aria-modal="true"
