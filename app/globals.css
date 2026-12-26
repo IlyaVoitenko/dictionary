@@ -6,6 +6,8 @@
   --ink: #f6f7fb;
   --muted: #b6bdd1;
   --line: #4b5778;
+  /* Контур элементов без заливки: 3,95:1 к фону страницы. */
+  --control-line: #62709a;
   --accent: #4255ff;
   --accent-hover: #5f70ff;
   --accent-ink: #ffffff;
@@ -435,7 +437,7 @@ svg {
 }
 
 .icon-btn.bordered {
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
 }
 
 .input,
@@ -526,7 +528,7 @@ label.field > * {
   min-height: 36px;
   padding: 4px 14px;
   border-radius: 999px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
   background: transparent;
   font-size: 0.87rem;
   font-weight: 700;
@@ -858,7 +860,8 @@ a.set-card:hover::after {
   padding: 0 4px;
   border-radius: 9px;
   background: var(--bad-line);
-  color: #fff;
+  /* Тёмный текст на коралловом — 7,2:1; белый давал 2,5:1. */
+  color: var(--bg);
   font-size: 0.7rem;
   font-weight: 800;
   display: grid;
@@ -2012,5 +2015,136 @@ h2.sub {
   .answer-form .btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ---------- отклик и движение ---------- */
+
+:root {
+  /* Быстрый старт и мягкая остановка: элемент отвечает сразу и не «въезжает» рывком. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a,
+button,
+select,
+input,
+textarea,
+label {
+  -webkit-tap-highlight-color: transparent;
+  /* Без задержки на двойное касание. */
+  touch-action: manipulation;
+}
+
+/* Нажатие чувствуется сразу: кнопка чуть «проседает» под пальцем. */
+.btn,
+.chip,
+.icon-btn,
+.round-btn,
+.mode,
+.more-menu > * {
+  transition:
+    transform 0.14s var(--ease-out),
+    background-color 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+
+.btn:active:not(:disabled),
+.chip:active:not(:disabled),
+.round-btn:active,
+.mode:active {
+  transform: scale(0.97);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.flash:active .flash-in {
+  scale: 0.985;
+}
+
+.flash-in {
+  transition:
+    transform 0.45s var(--ease-out),
+    scale 0.14s var(--ease-out);
+}
+
+/* Меню появляются из того места, откуда их вызвали, а не возникают разом. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.more-menu,
+.bell-menu {
+  transform-origin: top right;
+  animation: pop-in 0.18s var(--ease-out);
+}
+
+.more-back {
+  animation: fade-in 0.2s ease-out;
+}
+
+@media (max-width: 820px) {
+  .more-menu {
+    animation: sheet-in 0.32s var(--ease-out);
+  }
+}
+
+/* На сенсорном экране цель для пальца — не меньше 44 pt. */
+@media (pointer: coarse), (max-width: 820px) {
+  .btn,
+  .input,
+  .select,
+  select.lang-select {
+    min-height: 44px;
+  }
+
+  .round-btn,
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Маленькие кнопки и метки выглядят как раньше, но область нажатия шире видимой. */
+  .btn.sm,
+  .chip {
+    position: relative;
+  }
+
+  .btn.sm {
+    min-height: 36px;
+  }
+
+  .btn.sm::after,
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
